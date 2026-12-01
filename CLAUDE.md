@@ -1,144 +1,149 @@
-# RIA P1 — Seguimiento de un vehículo en la ciudad (RoboboSim)
+# RIA P3 — Seguimiento autónomo de un vehículo guía en la RoboboCity
 
-Asignatura Robótica Inteligente Aplicada (Grado IA, UDC, 2026/27). Práctica 1, por parejas.
-Un Robobo **seguidor** aprende por refuerzo (acciones continuas) a circular detrás de un Robobo **guía** (pelota verde en la parte trasera) por el anillo exterior del mundo **"Follow City"** de RoboboSim. Se entrena en simulación y la política se ejecuta en el robot real (lab 0.0 FIC) **sin reentrenar**.
+Asignatura Robótica Inteligente Aplicada (Grado IA, UDC, 2026/27). Práctica 3, por parejas. Duración 5 semanas.
+Percepción del guía y del carril, reentrenamiento en simulación y transferencia al Robobo real. **Objetivo prioritario: configuración C4.**
 
-Fuente de verdad: `docs/RIA_P1_enunciado.pdf` (versión simplificada, sustituye a la anterior).
+Fuente de verdad: `RIA_P3_enunciado.pdf` (raíz del repo). Ante cualquier duda, manda el enunciado al pie de la letra.
 
-**Entrega: domingo 18/10/2026, campus online (.zip).** Defensa oral: hay que conocer y saber modificar el código sin IA.
+- **Entrega: domingo 13/12/2026, 23:59, campus online (.zip).**
+- **Defensa:** semana del 14 al 18 de diciembre (fecha por determinar). Hay que conocer el código, las percepciones, la configuración del algoritmo, los perfiles externos y saber interpretar los resultados de transferencia.
+- **Demostración presencial en la RoboboCity real: OBLIGATORIA** (fecha y hora por determinar). El guía real lo programa el profesorado con los mismos modos que el guía simulado.
 
-Avances pedidos por el profesor para la semana siguiente:
-- **Obligatorio:** política entrenada en Follow City con el guía a **velocidad variable** (= C3).
-- **Opcional:** mejorarla para que el seguidor no se salga del carril.
-- Si el simulador va lento: activar "Físicas Simplificadas" (mismo ajuste en entrenamiento y evaluación; declararlo).
+## 1. Objetivo
 
-## Objetivo de la tarea
+El Robobo **seguidor** sigue al Robobo **guía** por el **anillo exterior de la RoboboCity**, manteniendo una **separación segura** y procurando **permanecer dentro de su carril**. Primero en simulación, después transferido al robot real.
 
-Mantener la separación en la banda objetivo, sin chocar, sin perder al guía de vista y sin salirse del carril (este último **con tolerancia**).
+- La tarea se resuelve entrenando una **política de RL o un algoritmo evolutivo (EA)**. **No se piden controladores manuales ni reglas de seguimiento**: la navegación se aprende (el propósito es analizar capacidades y limitaciones del aprendizaje).
+- Dos percepciones **imprescindibles** (se pueden añadir otras):
+  1. **Detección del propio Robobo guía, SIN pelota verde.**
+  2. **Detección de carriles a partir del streaming de la cámara.**
+- La observación en ejecución sale **exclusivamente de los sensores del Robobo**. La información privilegiada del simulador **solo** puede usarse en simulación.
+- Prioridad: **C4 = modo variable con paradas** (la más compleja).
 
-- El carril **no es inferible** de la observación → según el enunciado (ap. 4) **no puede ser término de la recompensa**; solo condición de fin y métrica. En el anexo B **salirse del carril no es fallo**: se juzga en los vídeos. Se valoran estrategias para que el seguidor vaya en el carril derecho.
+## 2. Requisitos funcionales obligatorios
 
-## Stack
+### 2.1 Detección y redescripción del carril
+- Desde `camera/image_raw`. Visión tradicional (**OpenCV**) o **red neuronal** (p. ej. CNN): **justificar la elección**.
+- Redescripción **explícita** (variables geométricas calculadas de las detecciones) o **aprendida** (características de una CNN que alimentan la política).
+- El grupo decide qué información del carril recibe la política (p. ej. desplazamiento lateral, ángulo a un punto adelantado del centro del carril, curvatura).
+- **Siempre un indicador de validez** de la percepción del carril (cuán fiable es).
+- Interfaz de observación y procedimiento de detección deben **funcionar en simulación y en el robot real**.
 
-- **Gymnasium**: estructura del entorno
-- **Stable-Baselines3**: acciones continuas. **Obligatorio probar al menos SAC y PPO en cada configuración del anexo B**; justificar la elección (cada paso cuesta tiempo real)
-- **ROS 2 + `robobo_ros2`**: única vía a sensores y actuadores del seguidor
-- Módulo `sim` del nodo puente: solo en simulación, **no existe en el robot real**
+### 2.2 Detección y redescripción del Robobo guía
+- Recomendado `readDetectedObject` (**topic `detected_object`** en ROS 2) para no saturar el streaming de cámara.
+- En simulación el guía es un objeto detectable; en el real hay un **modelo preentrenado**. **Se valora entrenar un detector propio.**
+- Representación mínima para la política: **guía visible, posición horizontal relativa y tamaño aparente** (análoga al blob de P1/P2).
+- **Justificar la normalización** y la **gestión de detecciones ausentes o poco fiables**.
 
-## Restricciones críticas (no romper)
+### 2.3 Política de seguimiento
+- Entrenada en simulación con **observación normalizada** que combine **al menos detección del guía + percepción del carril** (más otras justificadas).
+- Acción de desplazamiento **continua sobre `cmd_vel`**.
+- **Estudiar** si incluir PAN/TILT (atril) en el espacio de acción mejora el reconocimiento; justificar su incorporación (ojo: mover pan/tilt cambia valores del espacio de percepción).
 
-- **Observación = solo sensores del seguidor vía ROS 2.** Prohibido meter pose del guía/seguidor, geometría del carril, separación real o error lateral. Regla: lo que la política necesita para decidir debe existir también en el robot real.
-- Información privilegiada del sim **sí** vale para: preparar el inicio del episodio, decidir la terminación y registrar métricas.
-- **Recompensa:** se recomienda usar solo magnitudes inferibles de la observación. Para cada término hay que decir en la memoria de qué magnitud depende y cómo la infiere el robot; si se usa algo no observable, justificarlo.
-- **Decisión del equipo:** observación y recompensa salen solo de los sensores del seguidor (blobs; IR opcional, el enunciado valora usarlos cuando el guía está muy cerca).
-- **`step()` debe devolver una observación posterior a aplicar la acción.** Garantizarlo explícitamente (esperar al primer mensaje de blobs con timestamp posterior al envío de la acción) y explicarlo en la memoria.
-- Espacio de acción **continuo**. Interfaz de actuación libre (cmd_vel / ruedas): declarar cuál y por qué.
-- Parámetros dependientes de calibración en **archivo de configuración**, no en código.
-- Mismo multiplicador de velocidad del simulador (y mismas físicas) en entrenamiento y evaluación (declararlo).
-- El entorno debe poder correr con el protocolo del anexo B y **sin simulador** (reinicio manual) para la prueba real.
-- Nodo puente solo con los módulos necesarios; el de cámara no hace falta para blobs.
+### 2.4 Configuración externa, transferencia y reality gap
+- **Todos** los valores ajustables en **YAML o JSON**, con **un perfil para simulación y otro para el robot real** (p. ej. `perfil_sim.json`, `perfil_real.json`).
+- Cambiar de entorno = **seleccionar el perfil, sin tocar código**.
+- **Indicar las unidades de todos los parámetros.**
+- Cada perfil incluye como mínimo:
+  - **Cámara:** tilt, resolución, frecuencia esperada, antigüedad máxima de imagen.
+  - **Detección de carril:** región de interés, umbrales de color o de red, escalado de salidas.
+  - **Detección del guía:** confianza mínima, normalización del tamaño aparente.
+  - **Política:** normalización de observaciones, escalado y límites de `v` y `w`, ruta del modelo.
+  - **Seguridad operativa:** tiempo máximo sin carril, periodo de control.
 
-## Decisiones de diseño actuales
+## 3. Desarrollo y pruebas
 
-- Observación: `[posx, size, posy]` del blob (normalizados; definir qué se devuelve cuando la pelota no se ve). Rango del área del blob: 1–1000.
-- Acción: velocidad lineal y angular (`cmd_vel`; se detiene si no recibe órdenes en 0,5 s de tiempo real).
-- Recompensa: cada término separado, con su coeficiente numérico y la magnitud observable de la que depende.
-- Detección: `smartphone/set_active_color_blobs` (green). **Un solo blob verde** por imagen; la ciudad real tiene otros elementos verdes.
-- Periodo de control: decisión de diseño, declararlo. Blobs a 5 Hz en tiempo real.
-- Reinicio por conexión directa a RoboboSim (ver docs/CAMBIOS.txt nº 6 y 20): el puente se lanza **solo con `['blob']`**, porque la conexión del módulo `sim` del puente se caía.
+### 3.1 Percepciones y observaciones
+- Comprobar la detección del guía con `readDetectedObject`; desarrollar la del carril desde `camera/image_raw`.
+- Documentar: representaciones elegidas, indicador de validez del carril, normalización y diferencias sim ↔ real.
+- Si se entrena detector propio: describir datos y procedimiento.
 
-## Ficheros
+### 3.2 Entrenamiento e integración
+- Integrar guía + carril en la observación; **reentrenar en simulación** y **evaluar en C4**.
+- Describir: acciones `cmd_vel`, posibles movimientos PAN/TILT, tratamiento de observaciones no válidas.
+- **Mismo código para simulación y robot real**; cámara, percepción, normalización, actuación y seguridad operativa se cargan del perfil externo.
+- **Basta 1 semilla**, pero la política obtenida tiene que ser válida **tanto en simulador como en robot real**.
 
-```
-README.md                 # Estructura e instrucciones de reproducción
-p1_robobo_env.py          # Entorno Gymnasium + cargar_config()/importar_calibracion()
-p1_calibrar.py            # Caracterización del sensor
-p1_entrenar.py            # Entrenamiento / evaluación / gráficas SB3
-p1_evaluar.py             # Evaluador del anexo B (verdad del terreno por conexión directa a RoboboSim; escribe los CSV)
-p1_graficas_eval.py       # Métricas, tablas y figuras del anexo B desde los CSV (sin ROS ni simulador)
-config/p1_config.json     # Configuración calibrada (RUTA_CONFIG)
-config/calibracion.json   # Medidas crudas de p1_calibrar.py (RUTA_CALIBRACION)
-modelos/                  # p1_modelo_<alg>_s<semilla>.zip (RUTA_MODELOS)
-docs/CAMBIOS.txt          # Registro de todos los cambios (qué/dónde/por qué/efecto)
-docs/memoria.txt          # Notas para la memoria
-p1_logs/, p1_checkpoints/ # Generados al ejecutar (CSV, Monitor, TensorBoard, checkpoints)
-```
+### 3.3 Transferencia al robot real y reducción del reality gap
+- Método libre (combinables), **justificado** y **medido con las mismas métricas antes y después** del ajuste:
+  - Calibrar motores (rectas cronometradas, giros sobre sí mismo) → corregir escalado de la acción en el perfil.
+  - Calibrar detecciones: guía a distancias conocidas (p. ej. 0,25 / 0,35 / 0,50 m) y robot en posiciones conocidas del carril, **en ambos mundos**; comparar lo que entrega cada detector.
+  - Ajustar la percepción del carril al aspecto real de las líneas y a la iluminación.
+  - Aleatorización de dominio más amplia, informada por esas medidas.
+  - Afinado de la política con datos reales.
+  - Mezcla de imágenes de simulación y reales.
+- **Evaluación en real:** C4, **siempre con la misma iluminación en el aula**. Se mide: recorridos completados sin intervención, salidas de carril por recorrido, contactos con el guía, paradas del guía superadas. La permanencia en carril es **métrica, no condición absoluta**.
 
-Los scripts se ejecutan desde la raíz del proyecto (rutas relativas).
+## 4. Evaluación y criterios de superación
 
-## Entregables (.zip)
+Se evalúa el sistema **aprendido** y su transferencia (no un controlador manual ni una garantía absoluta de seguridad). Prioridad C4.
 
-1. **Memoria PDF**: máx. 6 páginas + anexos, Calibri 11 pt, interlineado sencillo, justificado, figuras/tablas numeradas con pie, coeficientes de la recompensa explícitos. Estructura:
-   1. Observación, acción, recompensa, terminación/truncamiento, reinicio de episodios (+ decisiones de diseño relevantes)
-   2. Pruebas para **cada una de las 3 configuraciones** del anexo B, con curvas de aprendizaje (distintos algoritmos, parámetros y varias ejecuciones antes de elegir la mejor política por configuración)
-   3. Tablas de métricas del anexo B: línea base aleatoria (opcional pero se valora) y solución final de cada configuración
-   4. Conclusiones: problemas y mejoras
-   - Transferencia real: repetir caracterización en el robot real; qué se degrada y por qué (se evalúa el análisis, no el éxito)
-2. **Declaración de uso de IA**: 1 página máx.; contribución propia vs. de la IA
-3. **Código fuente comentado** con instrucciones para reproducir la política final de cada configuración
-4. **Evidencias**: modelos + configuración, registro por episodio de cada entrenamiento y por paso de cada evaluación (CSV) + el código que los lee, **vídeos de la política final en las 3 configuraciones**
+| Criterio | Qué se mide |
+|---|---|
+| **Carril** | Nº de salidas del carril por recorrido. Métrica: **% de pasos de tiempo** con el seguidor fuera del carril |
+| **Seguimiento** | Recorridos completados sin intervención, separación segura, respuesta a variaciones del guía |
+| **Paradas** | Nº de paradas del guía superadas (detención segura + reanudación sin intervención) |
+| **Contactos** | Nº de contactos seguidor ↔ guía por recorrido |
+| **Transferencia** | Mismas métricas antes y después de reducir el reality gap, iluminación constante |
 
-**Calificación:** proporcional a qué configuración se resuelva (C1 < C2 < C3 en dificultad); entrenar una política para cada una.
+## 5. Consideraciones y posibles errores (tratar en la memoria)
 
-## Curvas de aprendizaje
+- **Apariencia sim ↔ real** (textura, iluminación, perspectiva) degrada el carril: documentar adaptaciones con iluminación fija en las comparaciones reales.
+- **Calibración de percepción:** posición/tamaño del guía y variables del carril difieren sim ↔ real; comparar salidas en situaciones conocidas.
+- **Frecuencias y retardos:** imágenes, detecciones y `cmd_vel` van a ritmos distintos. **Controlar la antigüedad máxima de imagen** y **declarar el periodo de control**.
+- **Detecciones inválidas:** el **indicador de validez del carril** y la **visibilidad del guía** deben estar en la observación. Explicar qué pasa cuando faltan datos y **cuándo se activa una parada operativa**.
 
-- Recompensa y duración por episodio (mín.); recomendado fracción por causa de fin (colisión, pérdida, límite de tiempo)
-- Eje X: pasos de `step()` (no episodios ni tiempo); eje Y con magnitud y unidad
-- Media móvil (ventana en episodios) + serie cruda tenue
-- Solución final con **≥3 semillas**: media + banda (indicar min/max o desv. típica)
-- Línea horizontal: recompensa media de la política aleatoria en el entorno de entrenamiento
-- Datos de Monitor/CSV, figuras con Matplotlib/Seaborn propias (no capturas de TensorBoard)
-- Pie: configuración, nº semillas, ventana, pasos totales; comentar cada figura en el texto
+## 6. Entregables (.zip)
 
-## Protocolo de evaluación (anexo B) — sin modificaciones
+1. **Memoria PDF**: máx. **6 páginas + anexos**, **Calibri 11 pt**, interlineado sencillo, **texto justificado**, figuras y tablas **numeradas, con pie y unidades**. Contenido mínimo:
+   1. **Diseño:** flujo de percepción del guía y del carril, redescripción, observación normalizada, acción continua, arquitectura de la política.
+   2. **Percepción:** carril con OpenCV o red neuronal, validez de observaciones, calibración en sim y real.
+   3. **Entrenamiento:** configuración y parámetros del algoritmo, recompensa, modelo final.
+   4. **Parametrización:** estructura de los perfiles sim/real, unidades, normalizaciones, límites de acción, tratamiento de datos no válidos.
+   5. **Resultados:** métricas por configuración (recorridos sin intervención, salidas de carril, contactos, paradas superadas).
+   6. **Reality gap:** método elegido, medidas de calibración, comparación con las mismas métricas antes/después, iluminación constante.
+   7. **Conclusiones:** capacidades y límites, generalización, errores perceptivos, mejoras.
+   8. **Vídeo:** Robobo físico siguiendo al guía en la RoboboCity real, con **variaciones de velocidad y paradas** del guía visibles.
+2. **Declaración de uso de IA**: documento aparte, **1 página máx.**: herramientas y para qué; contribución propia vs. de la IA.
+3. **Código fuente comentado** completo + perfiles YAML/JSON sim y real + **modelos SAC** y **modelos perceptivos** usados, con instrucciones para **entrenar, evaluar y ejecutar sin modificar código** al cambiar de entorno.
+4. **Modelos y registros:** modelo entrenado en sim, modelos perceptivos propios (si los hay), perfiles, registros de entrenamiento y evaluación. **Si hay afinado/reentrenamiento con datos reales, ese modelo se entrega por separado.**
+   - Registros mínimos: **marcas temporales, validez del carril, detección del guía, observación normalizada, acciones `cmd_vel`, configuración C1–C4, recorridos completados sin intervención, salidas de carril, contactos y paradas superadas**. Deben permitir comparar antes/después de los ajustes.
 
-- **3 ejecuciones de 120 s** (una por configuración), política **determinista**; reinicio de la simulación, ambos robots donde los coloca el escenario, seguidor parado (se admiten acciones de arranque predeterminadas)
+### Reglas de las figuras (penalización importante si se incumplen)
+- Generadas **desde los registros, con código propio**. **Nada de capturas de consola** como sustituto.
+- Ejes con qué representan, magnitud y **unidad**.
+- **Título y leyenda** obligatorios.
+- Claramente legibles.
+- Explicadas **e interpretadas** en el texto (no solo describir lo que se ve). Una figura que no se sepa interpretar penaliza.
 
-| Config | Modo | Vel. mín | Vel. máx |
-|---|---|---|---|
-| C1 Lenta constante | Crucero | 10 | 10 |
-| C2 Contraste | Crucero | 10 | 40 |
-| C3 Fluctuante | Variable | 10 | 40 |
+## Ambigüedades del enunciado (a tener en cuenta)
 
-- Referencia: **pelota verde** = pose del guía desplazada **0,08 m hacia atrás** (en RoboboSim 4.3.0 se puede usar directamente la pose del guía)
-- Separación = distancia centro del seguidor ↔ pelota. **Banda objetivo 0,20–0,45 m**
-- Desviación = ángulo entre el rumbo del seguidor y la dirección a la pelota (equivale a la x del blob; compararlas comprueba la calibración)
-- Fallos (cada paso): **colisión** separación < 0,12 m; **guía perdido** separación > 0,90 m **o** pelota sin detectar > 3 s seguidos. Otros valores se pueden usar si se justifican. Otra causa de terminación del entorno propio se registra y no cuenta como completado. **Salirse del carril no es fallo.**
-- Registro por paso: instante, posición del seguidor y de la pelota (o guía), separación, desviación lateral, acción
-- 4 métricas, en conjunto y por configuración: completados (nº y %), desenlaces por causa, separación (% pasos en banda + media), desviación (media de |ángulo| en grados + % pasos < 15°)
-- La pose del guía requiere un segundo contenedor con el índice del otro robot y solo el módulo `sim` (o conexión directa a RoboboSim). Solo en el evaluador, nunca en la observación.
+- El ap. 1 permite **RL o EA**, pero 2.1 habla de "alimentar la política SAC" y 6.2 pide "los modelos SAC". Si se usa otro algoritmo (p. ej. NEAT de la P2), justificarlo y entregar el modelo equivalente; ante la duda, SAC es la vía que el enunciado presupone.
+- Los recorridos en real se miden en C4; los registros piden campo "configuración C1–C4" y la memoria "métricas por configuración".
 
-## Comandos
+## Restricciones prácticas heredadas (siguen vigentes)
 
-```bash
-# Nodo puente (seguidor): solo blobs (el reinicio va por conexión directa)
-ros2 run robobo_ros2 robobo_container --ros-args \
-    -p ip:=host.docker.internal -p modules:="['blob']"
+- **`step()` debe devolver una observación posterior a aplicar la acción** (esperar a mensajes con timestamp posterior al envío). Con cámara y `detected_object` a ritmos distintos esto aplica a ambos flujos + antigüedad máxima de imagen del perfil.
+- `cmd_vel` se detiene si no recibe órdenes en 0,5 s de tiempo real.
+- Mismo multiplicador de velocidad del simulador y mismas físicas en entrenamiento y evaluación (declararlo).
+- Nodo puente solo con los módulos necesarios (ahora hacen falta cámara y detección de objetos; `sim` solo en simulación).
+- Todo cambio de código/config se anota en `docs/CAMBIOS.txt`.
+- Los resultados exigen ejecuciones reales. Un resultado negativo bien diagnosticado, con evidencia, es válido.
 
-python3 p1_entrenar.py --comprobar
-python3 p1_entrenar.py --aleatorio --episodios 8
-python3 p1_entrenar.py --entrenar --algoritmo {ppo,sac} --pasos 20000 --semilla N
-python3 p1_entrenar.py --evaluar  --algoritmo {ppo,sac} --semilla N
-python3 p1_entrenar.py --graficas --ventana 10 --ref <recompensa_aleatoria>
-python3 p1_evaluar.py --algoritmo {ppo,sac,aleatorio} --semilla N [--configs C1 C2 C3]
-python3 p1_graficas_eval.py [--etiquetas ...] [--solo-tablas]   # métricas, tablas y figuras del anexo B
-```
+## Material reutilizable de prácticas anteriores
+
+- **P1** (`p1_robobo_env.py`, `p1_entrenar.py`, `p1_evaluar.py`, `p1_graficas_eval.py`): entorno Gymnasium + SAC/PPO con blobs verdes, reinicio por conexión directa a RoboboSim, evaluador con verdad del terreno.
+- **P2** (`p2_neat.py`, `p2_controladores.py`, `p2_evaluar.py`, `p2_graficas.py`, `p2_evol/`): neuroevolución NEAT, evaluador anexo B ampliado con **C4** (variable con paradas, cálculo de paradas desde la pose del guía) y modo `--real`.
+- En P3 la observación ya **no** usa la pelota verde: guía vía `detected_object` y carril vía `camera/image_raw`.
 
 ## Interfaz ROS 2 (namespace `/robobo/robot_0`)
 
 | Recurso | Tipo | Notas |
 |---|---|---|
-| `smartphone/color_blobs` | BlobArray, 5 Hz | color, x, y, size; se publica también vacía |
-| `smartphone/set_active_color_blobs` | servicio | red, green, blue, custom |
+| `camera/image_raw` | Image | streaming para detección de carril; controlar antigüedad máxima |
+| `detected_object` | — | `readDetectedObject`; detección del guía (sim: objeto detectable; real: modelo preentrenado) |
 | `base/cmd_vel` | Twist | linear.x m/s, angular.z rad/s; se detiene a los 0,5 s sin órdenes |
-| `base/move_wheels(_time)` | servicio | velocidad de ruedas en unidades del robot |
-| `base/move_tilt` / `base/move_pan` | servicio | angle, speed |
-| `base/wheel/{left,right}/speed` | Int32 | velocidad medida |
-| `sim/robot_location`, `sim/pose` | — | mm y grados; plano (x, z); solo sim |
-| `sim/set_robot_location`, `sim/reset_simulation` | servicio | colocar robot / reiniciar escena |
-
-## Notas
-
-- Los errores típicos de asistentes (p. ej. observación obsoleta en `step()`) no generan mensajes y solo se ven porque la política no aprende: verificar con pruebas.
-- Los resultados exigen ejecuciones reales. Un resultado negativo bien diagnosticado, con evidencia, es válido.
-- Todo cambio de código/config se anota en `docs/CAMBIOS.txt`.
+| `base/move_tilt` / `base/move_pan` | servicio | angle, speed (posible parte del espacio de acción) |
+| `base/wheel/{left,right}/speed` | Int32 | velocidad medida (calibración de motores) |
+| `smartphone/color_blobs` | BlobArray, 5 Hz | P1/P2; ya no es percepción obligatoria en P3 |
+| `sim/robot_location`, `sim/pose`, `sim/set_robot_location`, `sim/reset_simulation` | — | **solo sim** (inicio de episodio, terminación, métricas) |
