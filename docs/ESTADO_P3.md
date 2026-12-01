@@ -9,7 +9,8 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
   confidence, label, timestamp). Solo publica si detecta; puede repetir detecciones viejas.
 
 ## Siguiente paso
-1. Lanzar el puente con `modules:="['object_recognition','camera','sim']"` (robobosim ya instalado).
+1. ~~Puente + `--descubrir`~~ HECHO 01/12: publica `smartphone/detected_object`, `camera/image_raw`,
+   `base/odom`, `sim/objects` (este último privilegiado: solo métricas/reinicio en sim).
 2. `python3 p3_sondear_guia.py --descubrir`, y después `--escuchar 30` con el guía cerca y sin guía.
 3. Con la salida: tipo/campos de `detected_object`, frecuencia y si publica sin detección →
    diseñar la parte del guía en la observación (visible, posx, tamaño) y su normalización.
