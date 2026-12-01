@@ -24,4 +24,61 @@ y del carril desde `camera/image_raw`, política aprendida (RL o EA) con acción
 continua sobre `cmd_vel`, perfiles `perfil_sim` / `perfil_real` y demostración
 obligatoria en la RoboboCity real.
 
-Instrucciones de reproducción: pendientes (se añadirán con el código).
+## Conexión con el Robobo (simulador o real)
+
+### 1. Contenedor (PowerShell, en la carpeta `pc-robobo/Windows`)
+
+```powershell
+# Solo si Docker Desktop dice "WSL is unresponsive":
+wsl --shutdown            # y volver a abrir Docker Desktop hasta "Engine running"
+
+.\start.ps1               # levanta el contenedor pc-robobo y abre un shell dentro
+.\terminal.ps1            # cada shell adicional que haga falta
+```
+
+Si Windows no deja ejecutar los scripts:
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
+
+### 2. Paquetes que no trae la imagen (dentro del contenedor, una vez por contenedor nuevo)
+
+```bash
+pip install --user robobosim                # reinicio de la escena del simulador
+pip install --user --upgrade matplotlib     # el de Ubuntu no funciona con NumPy 2
+```
+
+### 3. Nodo puente (shell 1 del contenedor; dejarlo abierto)
+
+El entorno de ROS 2 ya está cargado por `/root/.bashrc`
+(si no: `source /opt/ros/robobo/setup.bash`).
+
+```bash
+# Simulador: RoboboSim abierto en Windows, multiplicador de velocidad x1
+ros2 run robobo_ros2 robobo_container --ros-args \
+    -p ip:=host.docker.internal -p modules:="['<deteccion_objetos>','camera','sim']"
+
+# Robot real: móvil y PC en la misma red; IP la que muestra la app del Robobo
+ros2 run robobo_ros2 robobo_container --ros-args \
+    -p ip:=<IP_DEL_MOVIL> -p modules:="['<deteccion_objetos>','camera']"
+```
+
+- `sim` solo existe en el simulador: no se pone con el robot real.
+- **Pendiente:** confirmar el nombre exacto del módulo de detección de objetos
+  y el de cámara. Mientras tanto, lanzar el puente **sin** `-p modules:=...`
+  (carga todos) y ver qué topics aparecen con el paso 4.
+
+### 4. Comprobar la conexión (shell 2 del contenedor)
+
+```bash
+cd /docker-ros/ws/pr1_git/p1_robo
+python3 p3_sondear_guia.py --descubrir                       # topics y servicios del robot
+python3 p3_sondear_guia.py --escuchar 30 --etiqueta cerca     # guía delante del seguidor
+python3 p3_sondear_guia.py --escuchar 30 --etiqueta sin_guia  # guía fuera de la vista
+```
+
+Si `--descubrir` no muestra nada bajo `/robobo/robot_0`, el puente no está
+conectado: revisar la IP, que el simulador (o la app del móvil) esté abierto y,
+con el robot real, que el PC y el móvil estén en la misma red.
+
+## Reproducción
+
+Pendiente (se añadirá con el código del entorno, el entrenamiento y la evaluación).

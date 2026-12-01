@@ -66,3 +66,19 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
   - Por qué: retomar cada sesión leyendo solo ESTADO_P3.md y el final de este
             fichero, sin releer CAMBIOS entero (crece y gasta contexto).
   - Efecto: ninguno sobre el código.
+
+
+-----------------------------------------------------------------
+[2026-12-01] 4. README.md: comandos para conectar con el Robobo
+-----------------------------------------------------------------
+  - Qué:    Sección "Conexión con el Robobo" en el README raíz: contenedor
+            (start.ps1 / terminal.ps1 y wsl --shutdown si WSL no responde),
+            paquetes pip --user que faltan en la imagen, puente para simulador
+            (host.docker.internal + sim) y para robot real (IP del móvil, sin
+            sim), y comprobación con p3_sondear_guia.py.
+  - Por qué: tenerlos en un solo sitio para no depender de recordar los de
+            P1/P2. Los paquetes van con pip --user porque el Dockerfile solo lo
+            toca el profesor. Hoy Docker Desktop falló con "WSL is
+            unresponsive" y se resolvió con wsl --shutdown.
+  - Efecto: ninguno sobre el código. Pendiente confirmar los nombres de los
+            módulos de detección de objetos y de cámara del puente.
