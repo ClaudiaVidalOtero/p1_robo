@@ -1431,3 +1431,53 @@ Decisiones del equipo (2026-10-28):
               y D -6,66) en referencias_posx_invertida_p2.csv.
   - Por qué: juntar todo el trabajo antes de la entrega sin tocar main
             hasta revisarlo las dos.
+
+
+-----------------------------------------------------------------
+[2026-11-04] 32-bis (rama docs/cambios-reinicio-sim, añadida al reorganizar). Imagen reconstruida por el arreglo de reset() y pruebas del reinicio
+-----------------------------------------------------------------
+  - Qué:    * El profesor avisa de un arreglo en el reset() del simulador y pide
+              reconstruir. Hecho: .\build.ps1 -All y contenedor recreado
+              (docker compose down + .\start.ps1). Imagen 7e3a7417.
+            * Versiones (antes -> ahora):
+                robobopy     1.5.0 -> 1.5.2   (imagen)
+                robobosim    1.5.1 -> 1.6.1   (a mano en el contenedor)
+                matplotlib   3.11.2 -> 3.11.2 (a mano en el contenedor)
+                robobo_ros2  0.0.0 -> 0.0.0   (reclonado y recompilado; no lleva
+                                               versión real: no se sabe qué cambió)
+              Sin cambios: numpy 2.5.4, scipy 1.18.1, stable_baselines3 2.9.2,
+              gymnasium 1.4.0, neat-python 2.0.0, torch 2.15.0+cpu.
+            * No se cambia código ni configuración.
+  - Dónde:  imagen y contenedor pc-robobo (fuera del repositorio).
+  - Por qué: cargar las versiones nuevas y comprobar si el reinicio funciona,
+            también por el módulo sim del puente (ver nº 6).
+  - Efecto:
+      * robobosim y matplotlib siguen sin venir en la imagen: se pierden al
+        recrear el contenedor (pip install --user robobosim;
+        pip install --user --upgrade matplotlib). El aviso del profesor dice que
+        el build actualiza robobosim, pero nuestro Dockerfile no lo instala.
+      * Reinicio por conexión directa (_reset_directo, puente con ['blob']):
+        11 de 11 correctos (--comprobar: 3; --aleatorio --episodios 8: 8). No se
+        midió la pose: el guía se ve en el primer paso de los 8 episodios. El CSV
+        de esta prueba (semilla 999) se borró: NO sirve como línea base.
+      * Reinicio por sim/reset_simulation (puente con ['blob','sim']): 50 ciclos
+        (reinicio, 1,5 s, seguidor a 0,10 m/s durante 2,5 s, mínimo 4 s entre
+        reinicios). No se reproduce el fallo del nº 6: el servicio responde
+        siempre, blobs y posición siguen llegando y el puente no registra
+        errores ni pérdida de conexión. La pose vuelve exactamente al inicio en
+        48 de 50 ciclos (0,0 mm).
+      * Excepciones: en los ciclos 45 y 46 el servicio devuelve success=True pero
+        la pose no vuelve (288,3 y 697,3 mm). Coinciden con una suspensión de
+        Windows (Kernel-Power 506 a las 19:14:59, 507 a las 19:20:47; hueco de
+        350 s entre esos dos ciclos); el ciclo 47 ya es normal. La relación con
+        la suspensión se deduce de las horas, no está demostrada. Los ciclos 43 y
+        44 también recorren menos (362 y 288 mm frente a ~500) antes de suspender,
+        sin explicar.
+      * success=True solo indica que la orden se ha enviado, no que la escena se
+        haya reiniciado. No suspender el equipo durante entrenamientos ni
+        evaluaciones.
+      * Límites: la prueba no se ejecutó con las versiones anteriores, así que no
+        demuestra que el arreglo sea la causa de la mejora. Son reinicios en
+        movimiento recto, no episodios reales. Se mantiene _reset_directo.
+      * Los resultados anteriores (modelos, eval_*.csv) son de robobosim 1.5.1 y
+        robobopy 1.5.0: declararlo si se comparan con ejecuciones nuevas.
