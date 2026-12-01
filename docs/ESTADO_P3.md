@@ -12,17 +12,19 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
 1. ~~Puente + `--descubrir`~~ HECHO 01/12: publica `smartphone/detected_object`, `camera/image_raw`,
    `base/odom`, `sim/objects` (este último privilegiado: solo métricas/reinicio en sim).
 2. ~~`--escuchar` cerca~~ HECHO (CAMBIOS 6): 5 Hz de mensajes, ~3,5 Hz de detecciones nuevas, label 'robobo'.
-   FALTA: `--escuchar` sin guía, y medir a varias distancias/desplazamientos para saber qué son x, y, w, h.
+   Sin guía HECHO (CAMBIOS 7): no publica nada; x = centro horizontal en px (0-480).
+   FALTA: calibración a 0,25/0,35/0,50 m y con desplazamiento lateral (qué son y, w, h y cómo varían).
 3. Con la salida: tipo/campos de `detected_object`, frecuencia y si publica sin detección →
    diseñar la parte del guía en la observación (visible, posx, tamaño) y su normalización.
 4. A la vez: detección de carril desde `camera/image_raw`.
 
 ## Decisiones tomadas
+- Guía visible = DetectedObject con timestamp nuevo hace < X ms (perfil); sin detección no llega mensaje.
 - Registro de cambios de la P3: `docs/CAMBIOS.txt` (P1/P2 en `P1/docs/CAMBIOS.txt`).
 - Algoritmo previsto: SAC (es lo que presupone el enunciado; pendiente confirmar).
 
 ## Dudas abiertas
-- ¿(x, y) de DetectedObject es el centro, una esquina u otro marco? (con el guía cerca: x 241, y 640, w 97, h 38 en una imagen de 480x640)
+- y, width, height: ¿qué miden? (y = 640 fijo con el tilt actual; w ~100, h ~37 con el guía muy cerca)
+- Escala angular de cmd_vel en sim: 3,3 rad pedidos dieron ~15-20 grados (medir)
 - Tilt: con el actual, media imagen es cielo.
-- ¿El `timestamp` se queda fijo cuando el guía desaparece? (que se repite ya está confirmado)
 - ¿Qué `label` y `confidence` da el guía en el simulador?

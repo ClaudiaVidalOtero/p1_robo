@@ -144,3 +144,34 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
               últimos X ms (X va al perfil).
             * Tilt más bajo, a estudiar: más suelo para el carril y el guía más
               centrado en vertical.
+
+
+-----------------------------------------------------------------
+[2026-12-01] 7. Sondeo sin guía y qué es x en DetectedObject (sim)
+-----------------------------------------------------------------
+  - Qué:    Se gira el seguidor con cmd_vel (angular.z, guía parado) y se escucha
+            detected_object. Datos: p3_logs/sondeo_guia_sin_guia_*.csv (giro
+            pequeño, guía aún a la vista) y foto_sin_guia.png (giro grande).
+  - Resultados:
+            * Giro pequeño (0,6 rad/s, 5,5 s): el guía queda a la derecha. x pasa
+              de 241 a 380 y en la foto el centro del guía pasa de ~240 a ~375 px
+              -> x = posición horizontal del centro del guía en píxeles de la
+              imagen (0-480). y sigue en 640 (= borde inferior de la imagen; con
+              el tilt actual el guía toca ese borde). width 97->107, height
+              38->36: poco cambio con la misma distancia.
+            * Mientras gira, la última detección antes de perderlo fue x = 480
+              (borde derecho): detecta hasta que sale del todo.
+            * Giro grande (1,5 rad/s, 10 s), guía fuera de la imagen: 0 mensajes en
+              30 s. El puente NO reenvía la última detección para siempre; cuando
+              no hay detección, deja de publicar.
+            * Lateral: con 0,6 rad/s durante 5,5 s (3,3 rad pedidos) el giro fue
+              solo de unos 15-20 grados. Puede que la escala angular de cmd_vel en
+              el simulador sea mucho menor que la pedida (o que se perdieran las
+              primeras órdenes). Se medirá bien en la calibración de motores.
+  - Efecto (decisión de diseño):
+            * Guía visible = ha llegado un DetectedObject con timestamp nuevo
+              hace menos de X ms (X en el perfil, del orden de 2-3 periodos del
+              detector: ~0,3 s entre detecciones nuevas).
+            * Sin detección no hay mensaje: la ausencia se detecta por tiempo,
+              no por un mensaje vacío (diferencia con los blobs de la P1).
+            * posx_norm = (x - 240) / 240 en [-1, 1] (ancho 480 al perfil).
