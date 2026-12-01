@@ -82,3 +82,30 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             unresponsive" y se resolvió con wsl --shutdown.
   - Efecto: ninguno sobre el código. Pendiente confirmar los nombres de los
             módulos de detección de objetos y de cámara del puente.
+
+
+-----------------------------------------------------------------
+[2026-12-01] 5. Nombres reales del puente y topic correcto de detected_object
+-----------------------------------------------------------------
+  - Qué:    * Leído robobo_ros2/robobo_container.py y
+              smartphone/vision/object_recognition_node.py dentro del contenedor.
+            * p3_sondear_guia.py: topic por defecto corregido a
+              /robobo/robot_0/smartphone/detected_object (antes sin "smartphone",
+              no existía); además cuenta cuántos mensajes repiten el timestamp.
+            * README: módulos 'object_recognition' y 'camera' en lugar del hueco
+              <deteccion_objetos>; explicación del error "No module named
+              'robobosim'".
+            * robobosim instalado en el contenedor (pip --user, como root).
+  - Por qué: el puente falló con ModuleNotFoundError: robobosim (contenedor
+            nuevo, faltaba el paso 2 del README). Del código del nodo sale:
+            * Mensaje DetectedObject: x, y, width, height (int), confidence
+              (float), label (str), timestamp (int).
+            * Temporizador de 0,2 s (5 Hz) que SOLO publica si hay etiqueta: sin
+              detección no llega mensaje, a diferencia de los blobs de P1.
+            * readDetectedObject() devuelve la última detección guardada, así que
+              puede publicarse la misma detección vieja una y otra vez. Para saber
+              si el guía se ve AHORA y para que step() use una observación
+              posterior a la acción hay que mirar el campo timestamp (que cambie)
+              y no solo la llegada de mensajes. Está por confirmar con --escuchar.
+  - Efecto: el sondeo ya apunta al topic que existe. Decisión de diseño pendiente:
+            "guía visible" = hay mensaje con timestamp nuevo en los últimos X s.

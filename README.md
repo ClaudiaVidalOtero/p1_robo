@@ -54,17 +54,19 @@ El entorno de ROS 2 ya está cargado por `/root/.bashrc`
 ```bash
 # Simulador: RoboboSim abierto en Windows, multiplicador de velocidad x1
 ros2 run robobo_ros2 robobo_container --ros-args \
-    -p ip:=host.docker.internal -p modules:="['<deteccion_objetos>','camera','sim']"
+    -p ip:=host.docker.internal -p modules:="['object_recognition','camera','sim']"
 
 # Robot real: móvil y PC en la misma red; IP la que muestra la app del Robobo
 ros2 run robobo_ros2 robobo_container --ros-args \
-    -p ip:=<IP_DEL_MOVIL> -p modules:="['<deteccion_objetos>','camera']"
+    -p ip:=<IP_DEL_MOVIL> -p modules:="['object_recognition','camera']"
 ```
 
 - `sim` solo existe en el simulador: no se pone con el robot real.
-- **Pendiente:** confirmar el nombre exacto del módulo de detección de objetos
-  y el de cámara. Mientras tanto, lanzar el puente **sin** `-p modules:=...`
-  (carga todos) y ver qué topics aparecen con el paso 4.
+- Nombres de módulo sacados de `robobo_ros2/robobo_container.py`:
+  `object_recognition` publica `smartphone/detected_object` y `camera` publica
+  `smartphone/camera/image_raw`.
+- El error `No module named 'robobosim'` al lanzar el puente significa que falta
+  el paso 2 (el puente importa `robobosim` siempre, aunque no se use `sim`).
 
 ### 4. Comprobar la conexión (shell 2 del contenedor)
 

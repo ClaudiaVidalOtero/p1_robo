@@ -17,8 +17,17 @@ Modos:
         todos los campos aplanados). Al final imprime frecuencia, huecos entre
         mensajes y rango de cada campo numérico.
 
-Requisitos: puente lanzado con el módulo de detección de objetos (y `sim` si
-se quiere reiniciar la escena desde otro script). Con el entorno de ROS del
+Lo que se sabe del puente (robobo_ros2/smartphone/vision/object_recognition_node.py):
+    - Módulo 'object_recognition' (u 'object'); topic smartphone/detected_object,
+      tipo robobo_ros2_interfaces/msg/DetectedObject: x, y, width, height (int),
+      confidence (float), label (str), timestamp (int, del móvil/simulador).
+    - Un temporizador de 0,2 s (5 Hz) llama a readDetectedObject() y SOLO
+      publica si hay etiqueta: sin detección no llega mensaje (no hay "vacío").
+    - readDetectedObject() devuelve la última detección guardada, que puede
+      repetirse aunque el guía ya no se vea: lo que dice si es nueva es el campo
+      timestamp. Este script cuenta cuántos mensajes repiten timestamp.
+
+Requisitos: puente lanzado con modules:="['object_recognition', ...]". Con el entorno de ROS del
 puente cargado:  source /opt/ros/robobo/setup.bash
 """
 
@@ -36,7 +45,7 @@ from rosidl_runtime_py.convert import message_to_ordereddict
 from rosidl_runtime_py.utilities import get_message
 
 NS = '/robobo/robot_0'
-TOPIC_POR_DEFECTO = NS + '/detected_object'
+TOPIC_POR_DEFECTO = NS + '/smartphone/detected_object'
 PALABRAS_DETECCION = ('detect', 'object', 'qr', 'tag', 'lost')
 RUTA_LOGS = 'p3_logs'
 
