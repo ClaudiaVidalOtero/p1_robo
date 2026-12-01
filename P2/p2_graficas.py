@@ -33,8 +33,8 @@ USO
     python3 p2_graficas.py --red p2_evol/s0/mejor_genoma.pkl
     python3 p2_graficas.py --anexo-b                    # todas las etiquetas de p2_logs/
     python3 p2_graficas.py --anexo-b neat_s0 p1_sac_s0 reto aleatorio
-    python3 p2_graficas.py --comparar --sb3 sac P1/modelos/p1_modelo_sac_s0.zip \\
-        --monitor P1/p1_logs/monitor_sac_s0.monitor.csv \\
+    python3 p2_graficas.py --comparar --sb3 sac ../P1/modelos/p1_modelo_sac_s0.zip \\
+        --monitor ../P1/p1_logs/monitor_sac_s0.monitor.csv \\
         --genoma p2_evol/s0/mejor_genoma.pkl --evol s0 s1
     python3 p2_graficas.py --real
 """

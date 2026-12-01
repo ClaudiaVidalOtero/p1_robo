@@ -132,8 +132,11 @@ Se evalúa el sistema **aprendido** y su transferencia (no un controlador manual
 
 ## Material reutilizable de prácticas anteriores
 
-- **P1** (`p1_robobo_env.py`, `p1_entrenar.py`, `p1_evaluar.py`, `p1_graficas_eval.py`): entorno Gymnasium + SAC/PPO con blobs verdes, reinicio por conexión directa a RoboboSim, evaluador con verdad del terreno.
-- **P2** (`p2_neat.py`, `p2_controladores.py`, `p2_evaluar.py`, `p2_graficas.py`, `p2_evol/`): neuroevolución NEAT, evaluador anexo B ampliado con **C4** (variable con paradas, cálculo de paradas desde la pose del guía) y modo `--real`.
+Estructura del repo: la P3 vive en la raíz; `P1/` y `P2/` son carpetas autocontenidas (se ejecutan desde dentro, ver su `README.md`). No modificarlas salvo que se pida: son lo entregado.
+
+- **P1** (`P1/p1_robobo_env.py`, `P1/p1_entrenar.py`, `P1/p1_evaluar.py`, `P1/p1_graficas_eval.py`): entorno Gymnasium + SAC/PPO con blobs verdes, reinicio por conexión directa a RoboboSim, evaluador con verdad del terreno.
+- **P2** (`P2/p2_neat.py`, `P2/p2_controladores.py`, `P2/p2_evaluar.py`, `P2/p2_graficas.py`, `P2/p2_evol/`): neuroevolución NEAT, evaluador anexo B ampliado con **C4** (variable con paradas, cálculo de paradas desde la pose del guía) y modo `--real`. `P2/p1_*.py` es la versión más reciente de los módulos de la P1 (con `POSX_SIGNO`). `P2/entrega/` y `P2/P2_Aldana_Claudia.zip` = copia exacta de lo entregado.
+- Registros de cambios: `P1/docs/CAMBIOS.txt` (P1 y P2, hasta el nº 51) y `docs/CAMBIOS.txt` (P3).
 - En P3 la observación ya **no** usa la pelota verde: guía vía `detected_object` y carril vía `camera/image_raw`.
 
 ## Interfaz ROS 2 (namespace `/robobo/robot_0`)

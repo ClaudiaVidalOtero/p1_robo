@@ -1,0 +1,24 @@
+=================================================================
+RIA P3 — REGISTRO DE CAMBIOS (qué / dónde / por qué / efecto)
+=================================================================
+El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
+
+
+-----------------------------------------------------------------
+[2026-12-01] 1. Reorganización del repositorio para la P3
+-----------------------------------------------------------------
+  - Qué:    * main parte de la rama entrega (la más completa) + s8-wmax (s12,
+              carpeta entrega/ de la P2, CLAUDE.md de la P3) +
+              docs/cambios-reinicio-sim (entrada 32-bis de P1/docs/CAMBIOS.txt).
+            * Todo lo de la P2 (p1_*.py compartidos, p2_*.py, config/, p2_evol/,
+              p2_logs/, p2_graficas/, video/, docs/, entrega/, zip) -> P2/.
+            * P1/ autocontenida: copia de p1_robobo_env.py, p1_evaluar.py y
+              p1_graficas_eval.py; ya no hace falta PYTHONPATH.
+            * README.md dividido en README.md (raíz, P3), P1/README.md y
+              P2/README.md. Rutas de ejemplo P1/... -> ../P1/... en P2.
+            * En la raíz: RIA_P3_enunciado.pdf, CLAUDE.md (P3), este fichero.
+  - Por qué: dejar P1 y P2 archivadas y a la vista solo lo de la P3.
+  - Efecto: los comandos de P1 y P2 se lanzan desde su carpeta. P2/video/C4.mp4
+            (150 MB) no se sube: supera el límite de 100 MB de GitHub
+            (.gitignore). El lock de Word docs/~$moria_P2_v3.docx se quita del
+            repositorio.

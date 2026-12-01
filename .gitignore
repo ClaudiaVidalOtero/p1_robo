@@ -5,3 +5,8 @@ __pycache__/
 *.pyc
 .vscode/
 antiguo_v1/
+# Ficheros temporales de Word
+~$*
+
+# Vídeo de 150 MB: supera el límite de 100 MB de GitHub (se guarda solo en local)
+P2/video/C4.mp4

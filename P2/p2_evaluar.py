@@ -26,7 +26,7 @@ calibración del robot real.
 
 USO (puente lanzado con modules:="['blob']")
     python3 p2_evaluar.py --neat p2_evol/s0/mejor_genoma.pkl --etiqueta neat_s0
-    python3 p2_evaluar.py --sb3 sac --modelo P1/modelos/p1_modelo_sac_s0.zip --configs C1 C2 C3
+    python3 p2_evaluar.py --sb3 sac --modelo ../P1/modelos/p1_modelo_sac_s0.zip --configs C1 C2 C3
     python3 p2_evaluar.py --reto
     python3 p2_evaluar.py --aleatorio
     python3 p2_evaluar.py --real --neat p2_evol/s0/mejor_genoma.pkl --etiqueta neat_s0 \\
