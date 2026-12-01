@@ -139,6 +139,13 @@ def escuchar(nodo, topic, duracion, etiqueta):
     if huecos:
         print(f'Intervalo entre mensajes (s): mediana {statistics.median(huecos):.3f}  '
               f'min {min(huecos):.3f}  max {max(huecos):.3f}')
+    if all('timestamp' in f for f in filas):
+        # timestamp del detector en ms (otro reloj: solo valen las diferencias)
+        ts = [f['timestamp'] for f in filas]
+        repetidos = sum(1 for a, b in zip(ts, ts[1:]) if a == b)
+        print(f'timestamp: {len(set(ts))} distintos de {len(ts)} mensajes '
+              f'({len(set(ts)) / duracion:.2f} detecciones nuevas/s); '
+              f'{repetidos} mensajes repiten la detección anterior')
     print('\nCampos (numéricos: min / mediana / max; otros: valores distintos):')
     for c in columnas[1:]:
         vals = [f[c] for f in filas if c in f]

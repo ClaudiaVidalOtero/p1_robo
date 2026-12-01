@@ -109,3 +109,38 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
               y no solo la llegada de mensajes. Está por confirmar con --escuchar.
   - Efecto: el sondeo ya apunta al topic que existe. Decisión de diseño pendiente:
             "guía visible" = hay mensaje con timestamp nuevo en los últimos X s.
+
+
+-----------------------------------------------------------------
+[2026-12-01] 6. Primer sondeo de detected_object (guía parado delante, sim)
+-----------------------------------------------------------------
+  - Qué:    Datos: p3_logs/sondeo_guia_cerca_20261201_191852.csv y una foto de la
+            cámara con la caja dibujada (p3_logs/foto_cerca.png).
+            p3_sondear_guia.py: arreglado el recuento de timestamps repetidos (la
+            edición de CAMBIOS 5 no se había aplicado) y ahora da también las
+            detecciones nuevas por segundo.
+  - Resultados (30 s, guía y seguidor parados, multiplicador x1):
+            * 150 mensajes, 5,00 Hz (intervalo 0,190-0,209 s): es el temporizador
+              del puente.
+            * label 'robobo', confidence 0,629, x 241, y 640, width 97, height 38,
+              todos constantes (escena quieta).
+            * timestamp en ms (29 720 ms de timestamp en 29,8 s de reloj); es otro
+              reloj (cuenta desde el año 1, estilo .NET): solo sirven las
+              diferencias. 44 de 149 mensajes repiten el timestamp del anterior,
+              unas 3,5 detecciones nuevas/s. CONFIRMADO: el puente reenvía
+              detecciones viejas; la frescura se decide con el timestamp.
+            * Imagen 480 x 640 (vertical), bgr8.
+            * Foto: con el tilt actual la mitad superior es cielo. El guía ocupa
+              más o menos x 210-270, y 465-640, centrado. La caja de la detección,
+              interpretando (x, y) como centro, solo cubriría la base. Todavía no
+              se sabe si (x, y) es el centro, una esquina o está en otro marco
+              (¿apaisado?); hace falta medir a varias distancias y desplazamientos.
+            * El guía simulado sigue llevando la pelota verde: no se usa (la P3
+              prohíbe basarse en ella), pero puede influir en el detector.
+  - Por qué: decidir la representación del guía (2.2) con datos.
+  - Efecto: decisiones que salen de aquí:
+            * En step() se considera nueva una detección solo si su timestamp es
+              mayor que el último usado. "Guía visible" = detección nueva en los
+              últimos X ms (X va al perfil).
+            * Tilt más bajo, a estudiar: más suelo para el carril y el guía más
+              centrado en vertical.
