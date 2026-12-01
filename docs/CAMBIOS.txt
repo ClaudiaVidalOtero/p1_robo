@@ -22,3 +22,47 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             (150 MB) no se sube: supera el límite de 100 MB de GitHub
             (.gitignore). El lock de Word docs/~$moria_P2_v3.docx se quita del
             repositorio.
+
+
+-----------------------------------------------------------------
+[2026-12-01] 2. Sondeo de detected_object en el simulador (p3_sondear_guia.py)
+-----------------------------------------------------------------
+  - Qué:    Script nuevo en la raíz, p3_sondear_guia.py, con dos modos:
+            * --descubrir: lista los topics y servicios de /robobo/robot_0 con su
+              tipo y marca los de detección (detect/object/...).
+            * --escuchar N: se suscribe a detected_object N s de tiempo real y
+              guarda cada mensaje, con todos sus campos aplanados y el instante de
+              recepción, en p3_logs/sondeo_guia_<etiqueta>_<fecha>.csv. Al
+              terminar imprime la frecuencia, los huecos entre mensajes y el rango
+              de cada campo.
+  - Por qué: la observación del guía (visible, posición horizontal, tamaño
+            aparente; enunciado 2.2) depende de lo que entregue realmente
+            detected_object, y aún no lo sabemos:
+            * Tipo del mensaje y campos (¿x, y, ancho, alto, etiqueta,
+              confianza?). Por eso el tipo se descubre en tiempo de ejecución
+              (get_message) y no se escribe a mano un import que podría estar mal.
+            * Frecuencia y si publica cuando no ve nada: en P1 los blobs se
+              publicaban vacíos a 5 Hz; si detected_object solo publica al
+              detectar, "guía no visible" habrá que deducirlo de la antigüedad
+              del último mensaje. Eso decide cómo garantizar en step() una
+              observación posterior a la acción.
+            * Rango de valores: base de la normalización (enunciado 2.2 y 5).
+            Se usa QoS de sensor (best effort) porque recibe tanto de un
+            publicador fiable como de uno best effort.
+            Es una herramienta de caracterización, no forma parte del entorno: los
+            valores que salgan irán al perfil perfil_sim (y luego perfil_real).
+  - Efecto: todavía ninguno sobre el entorno. Pendiente de ejecutar con el
+            simulador (Docker no estaba arrancado al escribirlo): primero
+            --descubrir y después --escuchar con el guía delante del seguidor, a
+            varias distancias y también fuera del campo de visión.
+
+
+-----------------------------------------------------------------
+[2026-12-01] 3. docs/ESTADO_P3.md: resumen vivo del estado
+-----------------------------------------------------------------
+  - Qué:    Fichero corto con el punto actual, el siguiente paso, las decisiones
+            tomadas y las dudas abiertas. Se reescribe (no se acumula) tras cada
+            paso; el histórico sigue aquí.
+  - Por qué: retomar cada sesión leyendo solo ESTADO_P3.md y el final de este
+            fichero, sin releer CAMBIOS entero (crece y gasta contexto).
+  - Efecto: ninguno sobre el código.
