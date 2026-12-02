@@ -283,3 +283,35 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             Falta repetir el barrido con tilt 105 esperando a la primera detección
             antes de registrar. La latencia y las pérdidas de detección van a la
             memoria (apartado 5: frecuencias y retardos).
+
+
+-----------------------------------------------------------------
+[2026-12-02] 11. Barrido con tilt 105: qué encuadra el detector y lo poco que detecta
+-----------------------------------------------------------------
+  - Qué:    p3_calibrar_guia.py: opción --tilt (por defecto 105, se fija con
+            base/move_tilt al empezar), columnas tilt y enganchado (1 desde la
+            primera detección tras colocar); el resumen solo usa filas en recta
+            y enganchadas. Barrido completo (5 laterales):
+            p3_logs/calib_guia_tilt105_20261202_153110.*
+            Prueba aparte de 10 s con y sin consultar RoboboSim a 5 Hz.
+  - Resultados:
+            * Qué es la caja: en l-0.05_d0.88.png la caja (con x, y como centro y
+              w x h como tamaño) rodea la BASE del guía (cuerpo blanco + pelota),
+              no el móvil. Confirmado: (x, y) = centro de la caja en px.
+            * Muy pocas detecciones: 9-20 por pasada de unos 30 s, casi todas entre
+              0,8 y 1,2 m. Por debajo de 0,7 m casi ninguna, aunque en las fotos
+              (l+0.00_d0.42.png) el guía se ve entero y nítido. Alcance máximo
+              observado: unos 1,2 m.
+            * Valores incoherentes en algunos tramos (lat -0,10: h = 1-12 px con
+              w = 50-70), mientras que en lat -0,05 h baja de 90 a 54 entre 0,8 y
+              1,1 m.
+            * Con/sin consultar RoboboSim a 5 Hz: 16 frente a 6 detecciones
+              distintas en 10 s. Consultar podría frenar el detector, pero las dos
+              cifras están muy por debajo de las 3,5/s con la escena quieta
+              (CAMBIOS 6); no es concluyente.
+  - Conclusión provisional: detected_object en el simulador da pocas detecciones,
+            con retraso, y falla justo en la banda objetivo (0,25-0,50 m). Antes
+            de diseñar la observación hay que decidir entre (a) usarlo tal cual
+            con memoria/antigüedad en la observación, (b) un detector propio
+            sobre image_raw, o (c) ambos. Pendiente de probar si mejora sin el
+            módulo de cámara activo o con el simulador más ligero.

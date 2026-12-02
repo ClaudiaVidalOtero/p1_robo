@@ -15,7 +15,8 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
    Sin guía HECHO (CAMBIOS 7): no publica nada; x = centro horizontal en px (0-480).
    Calibración por BARRIDO (CAMBIOS 10): el guía nunca se para. Latencia ~0,25 s cuando detecta,
    hasta ~1,5-2 s tras un cambio brusco; con tilt 75 casi no detecta de cerca.
-   FALTA: barrido con tilt 105 (ve guía entero + carril).
+   Barrido tilt 105 HECHO (CAMBIOS 11): la caja = base del guía, (x,y) = centro. PROBLEMA: muy pocas
+   detecciones y casi ninguna < 0,7 m. DECISIÓN PENDIENTE: detected_object tal cual / detector propio / ambos.
 3. Con la salida: tipo/campos de `detected_object`, frecuencia y si publica sin detección →
    diseñar la parte del guía en la observación (visible, posx, tamaño) y su normalización.
 4. A la vez: detección de carril desde `camera/image_raw`.

@@ -135,6 +135,16 @@ class Ros(Node):
             self.pub.publish(Twist())
             self.girar(0.05)
 
+    def mover_tilt(self, angulo, velocidad=30.0):
+        from robobo_ros2_interfaces.srv import MoveTilt
+        cli = self.create_client(MoveTilt, NS + '/base/move_tilt')
+        if not cli.wait_for_service(timeout_sec=5.0):
+            raise RuntimeError('No está el servicio base/move_tilt')
+        req = MoveTilt.Request()
+        req.angle, req.speed = float(angulo), float(velocidad)
+        rclpy.spin_until_future_complete(self, cli.call_async(req), timeout_sec=5.0)
+        self.girar(2.0)          # que el servo llegue
+
     def foto(self, ruta, det):
         if self.img is None:
             return
@@ -181,6 +191,7 @@ def barrido(sim, ros, args, lat, y_seg, carpeta):
     ts_ultimo = max((m.timestamp for m in ros.det), default=0)
     n_vistos = len(ros.det)
     filas, tramos_con_foto = [], set()
+    enganchado = False       # True desde la primera detección nueva tras colocar
     t0 = time.time()
     while time.time() - t0 < args.duracion:
         ros.girar(0.2)
@@ -191,7 +202,9 @@ def barrido(sim, ros, args, lat, y_seg, carpeta):
         m = nuevas[-1] if nuevas else None
         if m is not None:
             ts_ultimo = m.timestamp
+            enganchado = True
         filas.append({
+            'tilt': args.tilt, 'enganchado': int(enganchado),
             'lat_pedido_m': lat, 't_s': round(time.time() - t0, 3),
             'd_real_m': round(d_real, 4), 'lat_real_m': round(lat_real, 4),
             'giro_guia_grados': round(dif_ang(g[3], seg[3]), 1),
@@ -216,8 +229,10 @@ def barrido(sim, ros, args, lat, y_seg, carpeta):
 
 def resumen(filas, paso=0.10):
     """Tabla por tramos de distancia (solo filas en recta): % detectado y medianas."""
-    rectas = [f for f in filas if abs(f['giro_guia_grados']) < 5.0]
-    print(f'\nResumen en recta (|giro| < 5 grados): {len(rectas)} de {len(filas)} ticks')
+    # en recta y tras la primera detección (antes, el detector aún no ha
+    # "enganchado" tras recolocar el seguidor: CAMBIOS 10)
+    rectas = [f for f in filas if abs(f['giro_guia_grados']) < 5.0 and f['enganchado']]
+    print(f'\nResumen en recta y tras la 1ª detección: {len(rectas)} de {len(filas)} ticks')
     print('  d(m)   lat   ticks  %det     x      y      w      h   conf')
     claves = sorted({(round(f['d_real_m'] / paso) * paso, f['lat_pedido_m']) for f in rectas},
                     key=lambda k: (k[1], k[0]))
@@ -247,6 +262,8 @@ def main():
     ap.add_argument('--d-max', type=float, default=2.0,
                     help='m: el barrido acaba al superar esta distancia')
     ap.add_argument('--duracion', type=float, default=30.0, help='s máximos por barrido')
+    ap.add_argument('--tilt', type=float, default=105.0,
+                    help='grados del tilt durante la calibración (va al perfil)')
     args = ap.parse_args()
 
     sim = Simulador(args.ip)
@@ -257,6 +274,7 @@ def main():
     os.makedirs(base, exist_ok=True)
     try:
         ros.parar()
+        ros.mover_tilt(args.tilt)
         y_seg = sim.seguidor()[1]
         filas = []
         for lat in args.laterales:
