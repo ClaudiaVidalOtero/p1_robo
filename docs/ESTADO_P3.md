@@ -29,7 +29,7 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
 2. Detector propio: más datos a 0,2-0,35 m (a 0,25 m solo 7 imágenes de validación, recall
    0,57); criterio de mejor época con la localización; evaluarlo en imágenes reales (sin
    reentrenar) y afinarlo con ellas.
-3. Carril: quitar la caja del guía antes de buscar líneas; calibrarlo en real.
+3. Carril: calibrarlo en real (la caja del guía ya se tapa en p3_entorno.py).
 4. p3_entrenar.py (SAC sobre RoboboP3Env, C4) + medir s/paso; evaluador C4 en sim
    (reutilizar paradas de P2/p2_graficas.py) -> perfil_real.json -> real.
 5. Detector: añadir negativos (seguidor girado, guía fuera de imagen): falso positivo a 1,47 m.
