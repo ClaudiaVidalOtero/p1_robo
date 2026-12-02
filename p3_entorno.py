@@ -244,8 +244,12 @@ class RoboboP3Env(gym.Env):
     metadata: ClassVar[dict] = {'render_modes': []}
 
     def __init__(self, perfil='perfil_sim.json', pasos_max=None, registro=None,
-                 config_guia='C4', verbose=False):
+                 config_guia='C4', verbose=False, terminaciones=None):
         super().__init__()
+        # Causas que terminan el episodio (sim). None = todas (entrenamiento). El
+        # evaluador pasa solo las que impiden seguir (perdido, fuera de calzada)
+        # para contar contactos y salidas de carril dentro de un mismo recorrido.
+        self.terminaciones = terminaciones
         self.p = cargar_perfil(perfil)
         self.sim = self.p['entorno'] == 'sim'
         self.pasos_max = int(pasos_max or self.p['episodio']['pasos_max'])
@@ -493,6 +497,8 @@ class RoboboP3Env(gym.Env):
         if self.sim:
             d, e = self.verdad.medir()
             r, terminos, fin = self._recompensa(d, e, g, a, self._a_prev)
+            if fin is not None and self.terminaciones is not None and fin not in self.terminaciones:
+                fin = None                  # se registra (d, e) pero el recorrido sigue
         terminated = fin is not None
         truncated = not terminated and self._paso >= self.pasos_max
         if terminated or truncated:

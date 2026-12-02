@@ -1,0 +1,45 @@
+
+POLÍTICA ALEATORIA (línea base)
+-------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+episodio  1  pasos   66  recompensa   -80.82  perdido
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+episodio  2  pasos   44  recompensa   -21.97  perdido
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+episodio  3  pasos   36  recompensa   -24.38  fuera_calzada
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+episodio  4  pasos   88  recompensa   -87.11  fuera_calzada
+Connecting to SIM
+wait
+### connection established ###
+### closed connection [1000] None ###
+episodio  5  pasos  133  recompensa  -209.96  perdido
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+episodio  6  pasos   55  recompensa   -52.37  perdido
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+episodio  7  pasos   24  recompensa    -8.74  fuera_calzada
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+episodio  8  pasos   70  recompensa   -67.38  perdido
+
+recompensa media -69.09 (desv. 59.63); longitud media 64.5 pasos; desenlaces {'fuera_calzada': 3, 'perdido': 5}; 0.315 s/paso (con reinicios)

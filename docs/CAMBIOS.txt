@@ -667,3 +667,37 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             paso con reinicios; los 3 episodios aleatorios acaban en "perdido";
             copias y reanudación con búfer funcionan. Pendiente: línea base
             aleatoria (8 episodios) y el entrenamiento largo en C4.
+
+
+-----------------------------------------------------------------
+[2026-12-02] 23. Línea base aleatoria en C4 y evaluador p3_evaluar.py
+-----------------------------------------------------------------
+  - Qué:    * Línea base: p3_entrenar.py aleatorio --episodios 8 --semilla 0
+              (entorno de entrenamiento, C4). Registro: p3_logs/pasos_aleatorio_s0.csv
+              y consola_aleatorio_s0.txt.
+            * p3_evaluar.py (nuevo): "ejecutar" corre N recorridos por
+              configuración (5 de 120 s por defecto, política determinista o
+              aleatoria) y "metricas" calcula, desde cualquier registro por paso
+              del entorno, las métricas del enunciado: completados sin
+              intervención, salidas de carril por recorrido (>= 2 pasos fuera),
+              % de pasos fuera del carril, contactos por recorrido (entradas en
+              d < 0,20 m), paradas del guía superadas / fallidas / no juzgables,
+              separación media y % en banda, % guía visible, validez del carril,
+              % parada operativa y periodo medido. Por recorrido y agregadas.
+            * Robot real: el operador teclea intervención, salidas, contactos y
+              paradas (CSV _operador); el % fuera del carril se ESTIMA con la
+              percepción y se declara como estimación.
+            * p3_entorno.py: parámetro terminaciones. El evaluador solo corta por
+              guía perdido y salida de la calzada; los contactos se cuentan sin
+              cortar el recorrido (el entrenamiento sigue cortando por todo).
+            * Paradas (como la P2, ampliado): superada = el seguidor se detiene
+              SIN contacto, vuelve a moverse tras reanudar el guía y no falla en
+              10 s. El tramo inicial con el guía quieto tras el reinicio NO es
+              una parada (en la primera versión contaba como parada en los 8
+              episodios y la política aleatoria "superaba" 4).
+  - Resultados (línea base aleatoria, 8 episodios): 0 completados (5 guía
+            perdido, 3 fuera de calzada), 64,5 pasos de media (~14 s), recompensa
+            media -69,1 (desv. 59,6); 19,1 % de pasos fuera del carril, 1 salida
+            por recorrido, 0 contactos, separación media 0,81 m, 35 % en banda,
+            guía visible el 70 % de los pasos; 0 de 2 paradas superadas.
+            0,315 s por paso con reinicios.
