@@ -1,0 +1,39 @@
+Connecting to SIM
+wait
+### connection established ###
+d=0.20 lat=-0.10 | el guía no se queda quieto: posición omitida
+Traceback (most recent call last):
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_calibrar_guia.py", line 254, in main
+    fila_pos = medir_posicion(sim, ros, args, d, lat, y_seg)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_calibrar_guia.py", line 199, in medir_posicion
+    dets, _ = ros.detecciones_nuevas(args.muestras, args.espera, ts_min)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_calibrar_guia.py", line 144, in detecciones_nuevas
+    rclpy.spin_once(self, timeout_sec=0.05)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 226, in spin_once
+    executor.spin_once(timeout_sec=timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 785, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_calibrar_guia.py", line 301, in <module>
+    main()
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_calibrar_guia.py", line 294, in main
+    ros.parar()
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_calibrar_guia.py", line 135, in parar
+    self.pub.publish(Twist())
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/publisher.py", line 70, in publish
+    self.__publisher.publish(msg)
+rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:423

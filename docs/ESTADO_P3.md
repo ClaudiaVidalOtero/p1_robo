@@ -13,8 +13,9 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
    `base/odom`, `sim/objects` (este último privilegiado: solo métricas/reinicio en sim).
 2. ~~`--escuchar` cerca~~ HECHO (CAMBIOS 6): 5 Hz de mensajes, ~3,5 Hz de detecciones nuevas, label 'robobo'.
    Sin guía HECHO (CAMBIOS 7): no publica nada; x = centro horizontal en px (0-480).
-   1ª calibración no válida (CAMBIOS 9): el guía se movía. Script corregido para medir en sus paradas.
-   FALTA: repetir `p3_calibrar_guia.py --etiqueta con_pelota`.
+   Calibración por BARRIDO (CAMBIOS 10): el guía nunca se para. Latencia ~0,25 s cuando detecta,
+   hasta ~1,5-2 s tras un cambio brusco; con tilt 75 casi no detecta de cerca.
+   FALTA: barrido con tilt 105 (ve guía entero + carril).
 3. Con la salida: tipo/campos de `detected_object`, frecuencia y si publica sin detección →
    diseñar la parte del guía en la observación (visible, posx, tamaño) y su normalización.
 4. A la vez: detección de carril desde `camera/image_raw`.
@@ -25,6 +26,7 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
 - Algoritmo previsto: SAC (es lo que presupone el enunciado; pendiente confirmar).
 
 ## Dudas abiertas
+- ¿Por qué el detector deja de dar detecciones de cerca y tras recolocar? ¿Mejora con tilt 105?
 - Pelota: el guía REAL no la lleva (confirmado 02/12). En sim no se quita con setObjectLocation.
   NO hay escena sin pelota (confirmado 02/12). Pendiente: (2) con la calibración,
   ver si la caja de detected_object envuelve el cuerpo del guía o la pelota; (3) si depende de la

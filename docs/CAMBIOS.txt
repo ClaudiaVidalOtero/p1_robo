@@ -243,3 +243,43 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
               comprueba a los 3 s de moverla.
   - Efecto: pendiente de repetir. Quitar la pelota del guía simulado queda
             abierto (ver ESTADO_P3).
+
+
+-----------------------------------------------------------------
+[2026-12-02] 10. Calibración por barrido, latencia del detector y tilt (sim)
+-----------------------------------------------------------------
+  - Qué:    * El guía no se para nunca: va a 65-225 mm/s con pausas de 1-2 s
+              (medido 25 s con getObjectLocation). Medir en sus paradas no sirve.
+            * p3_calibrar_guia.py reescrito como BARRIDO: cuando el guía va recto,
+              el seguidor se coloca quieto detrás (0,20 m, lateral conocido) y el
+              guía se aleja. A 5 Hz guarda la distancia y el lateral REALES de ese
+              instante y la detección nueva, si la hay; fotos cada 0,25 m; resumen
+              por tramos de 0,1 m solo con las filas en recta (|giro| < 5 grados).
+              Se quita --quitar-pelota (no funciona, CAMBIOS 9).
+            * p3_latencia_guia.py (nuevo): prueba de escalón. Con el guía a 0,40 m
+              delante, gira el seguidor ±15 grados de golpe y mide cuánto tarda
+              la x de la detección en cambiar más de 25 px.
+            * Fotos con tilt 90 y 105 y el guía a 0,35 m (p3_logs/foto_tilt*.png).
+  - Resultados:
+            * Barrido de prueba (lat 0): 7 detecciones nuevas en 30 s. La primera
+              llega 1,9 s después de colocar el seguidor; entre 0,36 y 0,70 m, nada.
+              Desde 0,76 m hasta 1,07 m, x = 240, y de 640 a 597, w de 107 a 68,
+              h de 27 a 66, confianza de 0,63 a 0,60. Luego el guía gira y se
+              pierde.
+            * Escalón (5 válidas de 6): respuesta en 0,21-0,25 s en 3 de ellas
+              (un periodo del detector), 1,41 s en otra; la de 0,04 s no vale (x de
+              antes era vieja, de la repetición anterior). En 4 s llegan a veces
+              solo 2-3 mensajes y otras 20. Periodo de image_raw 0,03-0,14 s.
+            * Interpretación provisional: una vez "enganchado", el detector
+              responde en ~0,25 s. Tras un cambio brusco (recolocar el seguidor)
+              tarda hasta ~1,5-2 s en volver a dar detecciones, y con el guía muy
+              cerca (< 0,7 m con tilt 75) apenas detecta: la caja sale cortada por
+              el borde inferior (y = 640).
+            * Tilt: estaba en 75 (la P1 usaba 90). Con 75, media imagen es cielo.
+              Con 105 se ve el guía entero a 0,35 m y las dos líneas del carril:
+              mejor para el guía y para la detección del carril. A 0,35 m la pelota
+              tapa buena parte del cuerpo del guía.
+  - Efecto: el tilt pasa a ser parámetro de calibración del perfil (candidato 105).
+            Falta repetir el barrido con tilt 105 esperando a la primera detección
+            antes de registrar. La latencia y las pérdidas de detección van a la
+            memoria (apartado 5: frecuencias y retardos).
