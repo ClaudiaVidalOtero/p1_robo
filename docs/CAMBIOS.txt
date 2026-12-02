@@ -175,3 +175,34 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             * Sin detección no hay mensaje: la ausencia se detecta por tiempo,
               no por un mensaje vacío (diferencia con los blobs de la P1).
             * posx_norm = (x - 240) / 240 en [-1, 1] (ancho 480 al perfil).
+
+
+-----------------------------------------------------------------
+[2026-12-02] 8. p3_calibrar_guia.py: calibración del guía a posiciones conocidas (sim)
+-----------------------------------------------------------------
+  - Qué:    Script nuevo. Con el guía parado en Follow City, coloca el SEGUIDOR
+            detrás de él (mismo rumbo) a distancias entre centros de 0,20, 0,25,
+            0,35, 0,50, 0,75, 1,00 y 1,50 m, y con desplazamientos laterales de
+            -0,10, -0,05, 0, +0,05 y +0,10 m (todo configurable por argumentos).
+            En cada posición recoge N detecciones nuevas (timestamp creciente) y
+            una foto con la caja dibujada. Guarda la distancia y el lateral
+            pedidos y los reales (releídos del simulador).
+            Opción --quitar-pelota: baja 5 m la pelota verde (CYLINDERMIDBALL) y
+            comprueba que se ha quedado fuera.
+  - Por qué: * Saber qué miden y, width, height y confidence, cómo varían con la
+              distancia y el lateral, y hasta qué distancia detecta: con eso se
+              eligen la normalización del tamaño y el umbral de confianza del
+              perfil (enunciado 2.2). La calibración "guía a 0,25/0,35/0,50 m"
+              la pide expresamente el 3.3, y luego se repetirá en el real.
+            * Se hace en la ciudad y no en otro mundo: así la detección se
+              calibra con el mismo fondo, luz y modelo de guía con los que se
+              entrena y se usa.
+            * Se coloca el seguidor y no el guía: la geometría relativa es la
+              misma, y el guía (PATHFOLLOWROBOBO) sigue un camino y podría
+              recolocarse solo.
+            * Con y sin pelota: la P3 exige detectar el guía SIN la pelota verde.
+              Si la confianza o la caja cambian al quitarla, el detector se apoya
+              en ella y en el real (sin pelota) fallará: hay que entrenar sin ella.
+            * La verdad del terreno (poses) solo se usa en este script.
+  - Efecto: pendiente de ejecutar. Reutiliza la conexión directa a RoboboSim y
+            los nombres de objetos de P2/p1_evaluar.py.

@@ -1,6 +1,6 @@
 # Estado de la P3 (resumen vivo; el histórico está en docs/CAMBIOS.txt)
 
-Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 2026-12-01
+Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 2026-12-02
 
 ## Dónde estamos
 - Repo reorganizado (CAMBIOS 1). Aún no hay entorno, percepción ni política de la P3.
@@ -13,7 +13,7 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
    `base/odom`, `sim/objects` (este último privilegiado: solo métricas/reinicio en sim).
 2. ~~`--escuchar` cerca~~ HECHO (CAMBIOS 6): 5 Hz de mensajes, ~3,5 Hz de detecciones nuevas, label 'robobo'.
    Sin guía HECHO (CAMBIOS 7): no publica nada; x = centro horizontal en px (0-480).
-   FALTA: calibración a 0,25/0,35/0,50 m y con desplazamiento lateral (qué son y, w, h y cómo varían).
+   FALTA: ejecutar `p3_calibrar_guia.py` (CAMBIOS 8) con y sin pelota, con el guía parado.
 3. Con la salida: tipo/campos de `detected_object`, frecuencia y si publica sin detección →
    diseñar la parte del guía en la observación (visible, posx, tamaño) y su normalización.
 4. A la vez: detección de carril desde `camera/image_raw`.

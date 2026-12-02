@@ -81,6 +81,15 @@ Si `--descubrir` no muestra nada bajo `/robobo/robot_0`, el puente no está
 conectado: revisar la IP, que el simulador (o la app del móvil) esté abierto y,
 con el robot real, que el PC y el móvil estén en la misma red.
 
+## Calibración de la detección del guía (sim)
+
+RoboboSim en Follow City con el guía parado y el puente del paso 3:
+
+```bash
+python3 p3_calibrar_guia.py --etiqueta con_pelota
+python3 p3_calibrar_guia.py --etiqueta sin_pelota --quitar-pelota
+```
+
 ## Reproducción
 
 Pendiente (se añadirá con el código del entorno, el entrenamiento y la evaluación).
