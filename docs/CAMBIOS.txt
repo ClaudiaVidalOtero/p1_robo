@@ -206,3 +206,40 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             * La verdad del terreno (poses) solo se usa en este script.
   - Efecto: pendiente de ejecutar. Reutiliza la conexión directa a RoboboSim y
             los nombres de objetos de P2/p1_evaluar.py.
+
+
+-----------------------------------------------------------------
+[2026-12-02] 9. Primera calibración fallida: el guía se movía y la pelota no se quita
+-----------------------------------------------------------------
+  - Qué:    Primeras ejecuciones de p3_calibrar_guia.py (con y sin pelota).
+            Datos en p3_logs/calib_guia_*_20261202_*. NO valen como calibración.
+  - Diagnóstico (con los CSV y las fotos):
+            * El lateral real coincide con el pedido (-0,1009 frente a -0,10), pero
+              la distancia no: 0,20 m pedidos dieron 0,30 / 0,93 / 0,81 m; 0,75 m
+              dieron 0,64 / 0,41 m. Dentro de una misma posición x, y, w y h
+              cambian de forma continua. En d0.35_l+0.00.png el guía ya no está.
+              -> El guía NO estaba parado: avanza y se detiene (modo con
+              paradas). La comprobación inicial de 1 s cayó en una parada. Como
+              el seguidor se colocaba respecto a la pose inicial del guía, en
+              cuanto este arrancaba las posiciones dejaban de tener sentido.
+            * Solo 3-4 de 35 posiciones tienen detecciones; las demás, n = 0
+              porque el guía ya se había ido (y además el CSV no guardaba las
+              posiciones sin detección).
+            * --quitar-pelota no la quita: en las fotos de "sin_pelota" la pelota
+              sigue sobre el guía. CYLINDERMIDBALL va pegada al guía.
+            * Lo que sí sale (solo orientativo): label 'robobo', confianza
+              0,60-0,64 con y sin "intento" de quitar la pelota; con el guía muy
+              cerca la caja queda cortada por el borde inferior (y = 640).
+  - Cambios en p3_calibrar_guia.py:
+            * Antes de cada posición espera a que el guía esté quieto (0,5 s con
+              menos de 5 mm de movimiento), coloca el seguidor respecto a la pose
+              de ESE momento y, si el guía se mueve más de 10 mm durante la medida,
+              repite (--reintentos, 5 por defecto).
+            * Solo cuentan las detecciones con timestamp posterior a colocar y
+              asentar el seguidor.
+            * Las posiciones sin detección se guardan en el CSV (campos vacíos):
+              marcan el alcance del detector.
+            * Columnas nuevas: guia_mov_mm, intentos, pelota_y_mm. La pelota se
+              comprueba a los 3 s de moverla.
+  - Efecto: pendiente de repetir. Quitar la pelota del guía simulado queda
+            abierto (ver ESTADO_P3).

@@ -13,7 +13,8 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
    `base/odom`, `sim/objects` (este último privilegiado: solo métricas/reinicio en sim).
 2. ~~`--escuchar` cerca~~ HECHO (CAMBIOS 6): 5 Hz de mensajes, ~3,5 Hz de detecciones nuevas, label 'robobo'.
    Sin guía HECHO (CAMBIOS 7): no publica nada; x = centro horizontal en px (0-480).
-   FALTA: ejecutar `p3_calibrar_guia.py` (CAMBIOS 8) con y sin pelota, con el guía parado.
+   1ª calibración no válida (CAMBIOS 9): el guía se movía. Script corregido para medir en sus paradas.
+   FALTA: repetir `p3_calibrar_guia.py --etiqueta con_pelota`.
 3. Con la salida: tipo/campos de `detected_object`, frecuencia y si publica sin detección →
    diseñar la parte del guía en la observación (visible, posx, tamaño) y su normalización.
 4. A la vez: detección de carril desde `camera/image_raw`.
@@ -24,6 +25,7 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
 - Algoritmo previsto: SAC (es lo que presupone el enunciado; pendiente confirmar).
 
 ## Dudas abiertas
+- Cómo quitar la pelota del guía simulado: setObjectLocation no sirve (va pegada al guía).
 - y, width, height: ¿qué miden? (y = 640 fijo con el tilt actual; w ~100, h ~37 con el guía muy cerca)
 - Escala angular de cmd_vel en sim: 3,3 rad pedidos dieron ~15-20 grados (medir)
 - Tilt: con el actual, media imagen es cielo.

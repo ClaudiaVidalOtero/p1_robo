@@ -17,7 +17,11 @@ Distancia = entre centros de los robots (como el anexo B). Lateral > 0 = el
 seguidor se desplaza hacia (cos ry, -sin ry), que en Unity es la derecha del
 guía (el signo se comprueba con la x de la detección).
 
-USO (RoboboSim en Follow City con el guía PARADO; puente con
+El guía no se puede parar del todo: el script espera a que esté quieto (sus
+paradas), coloca el seguidor respecto a la pose de ESE momento y repite la
+posición si el guía se mueve durante la medida.
+
+USO (RoboboSim en Follow City; puente con
 modules:="['object_recognition','camera','sim']"):
     python3 p3_calibrar_guia.py --etiqueta con_pelota
     python3 p3_calibrar_guia.py --etiqueta sin_pelota --quitar-pelota
@@ -158,6 +162,49 @@ class Ros(Node):
         cv2.imwrite(ruta, img)
 
 
+def esperar_guia_quieto(sim, ventana=0.5, tol_mm=5.0, espera=60.0):
+    """Pose del guía cuando lleva `ventana` s sin moverse más de tol_mm.
+
+    El guía de Follow City no se queda parado: en modo variable avanza y se
+    detiene. Se aprovechan sus paradas para medir.
+    """
+    t0 = time.time()
+    while time.time() - t0 < espera:
+        a = pose(sim.objeto(OBJ_GUIA))
+        time.sleep(ventana)
+        b = pose(sim.objeto(OBJ_GUIA))
+        if math.hypot(b[0] - a[0], b[2] - a[2]) < tol_mm:
+            return b
+    return None
+
+
+def medir_posicion(sim, ros, args, d, lat, y_seg):
+    """Coloca el seguidor a (d, lat) del guía quieto y recoge detecciones.
+
+    Se repite si el guía se ha movido durante la medida. Devuelve
+    (detecciones, d_real, lat_real, movimiento_guia_mm, intentos) o None.
+    """
+    for intento in range(1, args.reintentos + 1):
+        guia = esperar_guia_quieto(sim)
+        if guia is None:
+            return None
+        r = math.radians(guia[3])
+        x = guia[0] - d * 1000 * math.sin(r) + lat * 1000 * math.cos(r)
+        z = guia[2] - d * 1000 * math.cos(r) - lat * 1000 * math.sin(r)
+        sim.colocar_seguidor(x, y_seg, z, guia[3])
+        ros.parar()
+        ros.girar(args.asentar)
+        # solo valen detecciones posteriores a colocar y asentar
+        ts_min = max((m.timestamp for _, m in ros.det), default=0)
+        dets, _ = ros.detecciones_nuevas(args.muestras, args.espera, ts_min)
+        guia_fin = pose(sim.objeto(OBJ_GUIA))
+        mov = math.hypot(guia_fin[0] - guia[0], guia_fin[2] - guia[2])
+        if mov < 10.0:
+            d_real, lat_real = relativa(guia_fin, pose(sim.seguidor()))
+            return dets, d_real, lat_real, mov, intento
+    return None
+
+
 # ---------------------------------------------------------------------
 
 def main():
@@ -176,6 +223,8 @@ def main():
                     help='s máximos esperando detecciones en cada posición')
     ap.add_argument('--asentar', type=float, default=1.0,
                     help='s tras colocar el seguidor antes de medir')
+    ap.add_argument('--reintentos', type=int, default=5,
+                    help='intentos por posición si el guía se mueve durante la medida')
     ap.add_argument('--quitar-pelota', action='store_true',
                     help='saca la pelota verde de la escena antes de medir')
     args = ap.parse_args()
@@ -188,43 +237,41 @@ def main():
     os.makedirs(base, exist_ok=True)
     try:
         ros.parar()
-        guia = pose(sim.objeto(OBJ_GUIA))
-        time.sleep(1.0)
-        guia2 = pose(sim.objeto(OBJ_GUIA))
-        movido = math.hypot(guia2[0] - guia[0], guia2[2] - guia[2])
-        if movido > 10.0:
-            raise RuntimeError(f'El guía se mueve ({movido:.0f} mm en 1 s). '
-                               'Páralo en RoboboSim y repite.')
-        print(f'Guía en x={guia[0]:.0f} z={guia[2]:.0f} mm, rumbo {guia[3]:.1f} grados')
         y_seg = pose(sim.seguidor())[1]
 
         if args.quitar_pelota:
             pel = pose(sim.objeto(OBJ_PELOTA))
             sim.mover_objeto(OBJ_PELOTA, pel[0], pel[1] - 5000.0, pel[2])
-            time.sleep(1.0)
+            time.sleep(3.0)
             pel2 = pose(sim.objeto(OBJ_PELOTA))
-            print(f'Pelota movida de y={pel[1]:.0f} a y={pel2[1]:.0f} mm'
-                  + ('' if pel2[1] < pel[1] - 1000 else '  ¡AVISO: no se ha movido!'))
+            fuera = pel2[1] < pel[1] - 1000
+            print(f'Pelota: y={pel[1]:.0f} -> {pel2[1]:.0f} mm a los 3 s: '
+                  + ('fuera de la escena' if fuera else 'HA VUELTO (va pegada al guía)'))
 
-        r = math.radians(guia[3])
-        fwd = (math.sin(r), math.cos(r))
-        der = (math.cos(r), -math.sin(r))
-        filas, resumen = [], []
-        ts_ultimo = 0
+        filas = []
         for d in args.distancias:
             for lat in args.laterales:
-                x = guia[0] - d * 1000 * fwd[0] + lat * 1000 * der[0]
-                z = guia[2] - d * 1000 * fwd[1] + lat * 1000 * der[1]
-                sim.colocar_seguidor(x, y_seg, z, guia[3])
-                ros.parar()
-                ros.girar(args.asentar)
-                d_real, lat_real = relativa(pose(sim.objeto(OBJ_GUIA)), pose(sim.seguidor()))
-                dets, ts_ultimo = ros.detecciones_nuevas(args.muestras, args.espera, ts_ultimo)
+                fila_pos = medir_posicion(sim, ros, args, d, lat, y_seg)
+                if fila_pos is None:
+                    print(f'd={d:.2f} lat={lat:+.2f} | el guía no se queda quieto: posición omitida')
+                    continue
+                dets, d_real, lat_real, mov, intentos = fila_pos
                 nombre = f'd{d:.2f}_l{lat:+.2f}'
                 ros.foto(os.path.join(base, nombre + '.png'), dets)
+                pel_y = pose(sim.objeto(OBJ_PELOTA))[1]
+                if not dets:
+                    # sin detección también es un dato: marca el alcance del detector
+                    filas.append({'d_pedida_m': d, 'lat_pedido_m': lat,
+                                  'd_real_m': round(d_real, 4), 'lat_real_m': round(lat_real, 4),
+                                  'guia_mov_mm': round(mov, 1), 'intentos': intentos,
+                                  'pelota_y_mm': round(pel_y, 1), 't_recepcion_s': time.time(),
+                                  'timestamp': '', 'label': '', 'confidence': '',
+                                  'x': '', 'y': '', 'width': '', 'height': ''})
                 for t, m in dets:
                     filas.append({'d_pedida_m': d, 'lat_pedido_m': lat,
                                   'd_real_m': round(d_real, 4), 'lat_real_m': round(lat_real, 4),
+                                  'guia_mov_mm': round(mov, 1), 'intentos': intentos,
+                                  'pelota_y_mm': round(pel_y, 1),
                                   't_recepcion_s': t, 'timestamp': m.timestamp,
                                   'label': m.label, 'confidence': m.confidence,
                                   'x': m.x, 'y': m.y, 'width': m.width, 'height': m.height})
@@ -232,7 +279,6 @@ def main():
                 fila = (d, lat, d_real, lat_real, len(dets),
                         *(med(k) if med else float('nan')
                           for k in ('x', 'y', 'width', 'height', 'confidence')))
-                resumen.append(fila)
                 print('d={:.2f} lat={:+.2f} | real d={:.3f} lat={:+.3f} | n={:2d} '
                       'x={:6.1f} y={:6.1f} w={:6.1f} h={:6.1f} conf={:.3f}'.format(*fila))
 
