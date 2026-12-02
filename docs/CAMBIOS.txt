@@ -473,3 +473,27 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
               inferencia tarda 27 ms por imagen.
             * matplotlib actualizado en el contenedor (pip --user; el de Ubuntu no
               funciona con NumPy 2).
+
+
+-----------------------------------------------------------------
+[2026-12-02] 16. Capturas s1 y s2, cámara reajustada, datos filtrados y entrenamiento
+-----------------------------------------------------------------
+  - Qué:    * Captura s1 (semilla 1, 600 s): 3856 imágenes, distancias de 0,2 a
+              2,0 m (la mayoría entre 0,4 y 1,2 m), 6 recolocaciones por atasco,
+              casi todas en dos puntos de la misma zona, (-1124, -1979) y
+              (-1072, -1904): hay algo del escenario en esa curva que bloquea al
+              seguidor.
+            * Captura s2 (semilla 2, 300 s, para validación): 2143 imágenes, pero
+              desde la 774 el seguidor se salió del mundo (llegó a -30 m, -47 m):
+              vigilar_atasco no saltó porque el robot sí se movía.
+              -> p3_calibrar_guia.py: también se recoloca si d > 2,5 m.
+              -> p3_etiquetar.py dataset: descarta imágenes con d > 2,5 m
+                 (--d-max-valida); en s2 quedan 821 (680 con guía visible).
+            * Cámara reajustada con prueba + s1 (pelota en 2908 de 4113 imágenes):
+              error mediano 5,2 px, inclinación -19,2 grados, cámara a 330 mm
+              (con la pelota fijada a 95 mm). Los parámetros se compensan entre
+              sí (inclinación, altura y adelanto), pero la pelota proyectada cae
+              sobre la real en las imágenes de revisión. Caja 3D del guía
+              ampliada a 160 x 160 x 360 mm para que entren el móvil y las ruedas.
+            * Entrenamiento del detector: s1 para entrenar y s2 para validar
+              (sesiones distintas: sin fuga entre imágenes casi iguales).

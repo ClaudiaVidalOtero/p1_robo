@@ -56,10 +56,11 @@ VERDE_ALTO = np.array([85, 255, 255])
 # ±LARGO/2 respecto al centro, vertical desde el suelo hasta ALTO_ROBOT
 # (incluye el móvil, la parte más reconocible también en el real). Ajustadas a
 # ojo con 'revisar' (CAMBIOS 15): con 120 x 200 mm quedaban fuera una rueda y la
-# parte de arriba del móvil; con 280 mm de alto aún asomaba el móvil.
-GUIA_ANCHO_MM = 140.0
+# parte de arriba del móvil; con 280 mm de alto aún asomaba el móvil y, con la
+# cámara reajustada sobre s1 (más imágenes), también con 320 x 140 mm.
+GUIA_ANCHO_MM = 160.0
 GUIA_LARGO_MM = 160.0
-GUIA_ALTO_MM = 320.0
+GUIA_ALTO_MM = 360.0
 
 # Tamaño de entrada del detector propio (p3_detector.py): imagen reducida 4x.
 RED_ANCHO, RED_ALTO = 120, 160
@@ -259,7 +260,12 @@ def dataset(args):
     _, p = cargar_camara()
     filas = leer_capturas(args.sesiones)
     X, vis, cajas, meta = [], [], [], []
+    descartadas = 0
     for f in filas:
+        # seguidor perdido (se salió de la calzada o del mundo): vista irreal, fuera
+        if float(f['d_real_m']) > args.d_max_valida:
+            descartadas += 1
+            continue
         img = cv2.imread(ruta_imagen(f))
         if img is None:
             continue
@@ -283,7 +289,8 @@ def dataset(args):
                                                 'det_obj_visible', 'det_obj_x', 'det_obj_w',
                                                 'sesion']),
                         sesiones=np.array(args.sesiones))
-    print(f'{len(X)} imágenes ({int(sum(vis))} con el guía visible) -> {ruta}')
+    print(f'{len(X)} imágenes ({int(sum(vis))} con el guía visible; {descartadas} descartadas '
+          f'por d > {args.d_max_valida} m) -> {ruta}')
     ej = os.path.join(RUTA_SIM, args.sesiones[0], 'revision')
     os.makedirs(ej, exist_ok=True)
     for i in range(0, len(X), max(1, len(X) // 4)):
@@ -303,6 +310,8 @@ def main():
     ap.add_argument('--n', type=int, default=12)
     ap.add_argument('--pelota-alto', type=float, default=95.0,
                     help='mm: altura fijada del centro de la pelota sobre el suelo')
+    ap.add_argument('--d-max-valida', type=float, default=2.5,
+                    help='m: imágenes con el guía más lejos se descartan (seguidor perdido)')
     ap.add_argument('--margen', type=float, default=15.0,
                     help='px: pelota descartada si su centro está a menos del borde')
     args = ap.parse_args()

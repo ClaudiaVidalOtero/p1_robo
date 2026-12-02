@@ -367,10 +367,13 @@ def seguir(sim, ros, args, escala_v, escala_w, carpeta, al_tick=None):
             d_real = distancia(g, s)
             try:
                 vigilar_atasco(atasco, t_tick, s, v_prev)
+                if d_real > 2.5:                   # perdido: fuera de la calzada o del mundo
+                    raise Atascado()
             except Atascado:
                 # se recoloca detrás del guía y se sigue (queda en la columna recolocaciones)
                 recolocaciones += 1
-                print(f'  atascado en ({s[0]:.0f}, {s[2]:.0f}) mm: recolocando ({recolocaciones})')
+                print(f'  atascado o perdido en ({s[0]:.0f}, {s[2]:.0f}) mm, d = {d_real:.2f} m: '
+                      f'recolocando ({recolocaciones})')
                 ros.parar()
                 (x0, z0), g = colocar_detras(sim, ros, d_obj)
                 rastro = Rastro((x0, z0), (g[0], g[2]))
