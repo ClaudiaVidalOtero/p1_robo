@@ -15,3 +15,5 @@ P2/video/C4.mp4
 # Los CSV y metadatos de p3_datos sí se versionan.
 p3_datos/**/*.png
 p3_datos/**/*.jpg
+# Datasets del detector (.npz, ~80 MB): se regeneran con p3_etiquetar.py dataset
+p3_datos/*.npz

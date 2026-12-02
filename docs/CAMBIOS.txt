@@ -555,3 +555,16 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
   - Limitaciones: a 0,25 m solo hay 7 imágenes de validación (recall 0,57): falta
             cubrir mejor las distancias cortas. Es sim con la pelota borrada; la
             transferencia al real se mide con las imágenes del laboratorio.
+
+
+-----------------------------------------------------------------
+[2026-12-02] 19. Versionado de las capturas s1/s2 y datasets fuera del repositorio
+-----------------------------------------------------------------
+  - Qué:    * Se versionan p3_datos/sim/s1/capturas.csv y s2/capturas.csv (poses,
+              distancias y detected_object de cada imagen), como el resto de CSV.
+            * .gitignore: p3_datos/*.npz (dataset_prueba/s1/s2, ~80 MB).
+            * docs/ESTADO_P3.md puesto al día (percepción hecha; falta entorno,
+              política, evaluador y todo el real).
+  - Por qué: los .npz se regeneran a partir de las imágenes y los CSV con
+            p3_etiquetar.py dataset; los CSV son el registro de la captura.
+  - Efecto: ninguno sobre el código.
