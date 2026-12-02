@@ -1,0 +1,17 @@
+{
+  "pitch_grados": -17.51739735997492,
+  "h_cam_mm": 264.9204540481026,
+  "adelanto_mm": 90.6554524879776,
+  "signo": -1.0,
+  "pelota_atras_mm": 105.45805031549209,
+  "pelota_alto_mm": 95.0,
+  "error_mediano_px": 2.974409628831495,
+  "n_imagenes": 195,
+  "sesiones": [
+    "prueba"
+  ],
+  "fx": 384.0,
+  "fy": 384.0,
+  "cx": 240.0,
+  "cy": 320.0
+}

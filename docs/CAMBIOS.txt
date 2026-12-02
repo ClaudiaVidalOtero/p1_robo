@@ -424,3 +424,52 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             orden tras recolocar el robot, mientras se asienta: se descartan.
   - Efecto: con poses por ROS, en una prueba de 40 s el seguidor sigue los
             objetivos (d de 0,46 a 1,20 m) y guarda unas 5,4 imágenes/s.
+
+
+-----------------------------------------------------------------
+[2026-12-02] 15. Detector propio: etiquetado automático, pelota borrada, CNN y figuras
+-----------------------------------------------------------------
+  - Qué:    * p3_calibrar_guia.py: si el seguidor se atasca (vigilar_atasco), se
+              recoloca detrás del guía y la captura sigue (columna recolocaciones)
+              en vez de abortar. p3_capturar_sim.py: lateral máximo ±0,04 m (con
+              ±0,08 rozaba el borde del carril y se atascaba).
+            * p3_etiquetar.py (nuevo):
+              - calibrar: localiza la pelota verde por color (HSV) y ajusta por
+                mínimos cuadrados los parámetros de cámara que no da camera_info
+                (fx = fy = 384, cx = 240, cy = 320): inclinación, altura, adelanto
+                de la cámara, posición de la pelota sobre el guía y signo del eje
+                lateral. La pelota solo sirve de referencia de calibración.
+              - revisar: dibuja la caja proyectada en imágenes al azar.
+              - dataset: imágenes a 120 x 160 con la pelota BORRADA (inpainting de
+                Telea sobre la máscara verde dilatada), etiqueta visible si se ve al
+                menos el 30 % de la caja, caja normalizada y metadatos (distancia y
+                ángulo reales, detected_object con último mensaje de < 0,5 s).
+            * p3_detector.py (nuevo): CNN propia en PyTorch (5 bloques conv, de 160x120
+              a 5x4, y una cabeza densa) con salida logit de visibilidad y caja
+              (cu, cv, ancho, alto). Pérdida BCE + 5 x SmoothL1 de la caja. Aumentos:
+              brillo, contraste, ganancia por canal, desplazamiento, volteo, desenfoque
+              y ruido. Se guarda la mejor época por F1 de validación, junto con la
+              métrica por distancia frente a detected_object y la latencia en CPU.
+            * p3_graficas.py (nuevo): figuras desde los registros (tasa de
+              detección y ancho frente a distancia de detected_object; recall del
+              detector propio frente a detected_object; curvas de entrenamiento).
+  - Por qué / resultados:
+            * Ajuste de cámara (257 imágenes de prueba, la pelota visible en 195):
+              error mediano 3,0 px. Inclinación -17,5 grados (horizonte en
+              v ≈ 199 px, como se ve), cámara 91 mm por delante del centro del
+              seguidor (la P1 medía 0,09 m), pelota 105 mm detrás del centro del
+              guía. Con la pelota sola solo se observa la DIFERENCIA de altura
+              cámara-pelota (170 mm): se fija la pelota a 95 mm y sale la cámara a
+              265 mm. La caja 3D del guía (140 x 160 x 320 mm) se ajustó a ojo con
+              'revisar': con 120 x 200 mm quedaban fuera una rueda y el móvil.
+            * LA IMAGEN DEL SIMULADOR ESTÁ VOLTEADA EN HORIZONTAL: la señal de "20"
+              se lee al revés (p3_datos/sim/prueba/revision/00227.png). Eso explica
+              el signo -1 del eje lateral (aquí y el POSX_SIGNO de la P1). Hay que
+              tenerlo en cuenta en el carril y comprobar en el real si su imagen
+              también sale volteada.
+            * YOLO (ultralytics) descartado: necesita torchvision, que no está en la
+              imagen, e instalarlo podía arrastrar otro PyTorch. Con un solo guía
+              basta una CNN de localización: entrena en minutos en CPU y la
+              inferencia tarda 27 ms por imagen.
+            * matplotlib actualizado en el contenedor (pip --user; el de Ubuntu no
+              funciona con NumPy 2).

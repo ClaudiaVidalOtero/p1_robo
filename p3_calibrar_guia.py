@@ -316,6 +316,10 @@ def colocar_detras(sim, ros, d):
     return (x0, z0), g
 
 
+class Atascado(Exception):
+    """El seguidor no avanza aunque se le manda (atascado en el escenario)."""
+
+
 def vigilar_atasco(estado, t, s, v_mandada, v_min=0.05, espera=1.5, tol_mm=5.0):
     """Para si se manda avanzar (> v_min m/s reales) y la pose no cambia en `espera` s.
 
@@ -326,8 +330,7 @@ def vigilar_atasco(estado, t, s, v_mandada, v_min=0.05, espera=1.5, tol_mm=5.0):
         estado['pose'], estado['t'] = s, t
         return
     if t - estado['t'] > espera:
-        raise RuntimeError('El seguidor no se mueve aunque se le manda avanzar '
-                           '(atascado o pose congelada). Se para la captura.')
+        raise Atascado()
 
 
 def seguir(sim, ros, args, escala_v, escala_w, carpeta, al_tick=None):
@@ -352,6 +355,7 @@ def seguir(sim, ros, args, escala_v, escala_w, carpeta, al_tick=None):
     historia = []            # (t, pose del guía) para estimar su velocidad
     atasco = {}              # estado de vigilar_atasco
     v_prev = 0.0
+    recolocaciones = 0
     for fase, d_obj, lat_obj, dur in plan:
         t_fase = time.time()
         foto_hecha = False
@@ -361,7 +365,18 @@ def seguir(sim, ros, args, escala_v, escala_w, carpeta, al_tick=None):
             ros.girar(args.tick)
             g, s = ros.guia(), ros.seguidor()
             d_real = distancia(g, s)
-            vigilar_atasco(atasco, t_tick, s, v_prev)
+            try:
+                vigilar_atasco(atasco, t_tick, s, v_prev)
+            except Atascado:
+                # se recoloca detrás del guía y se sigue (queda en la columna recolocaciones)
+                recolocaciones += 1
+                print(f'  atascado en ({s[0]:.0f}, {s[2]:.0f}) mm: recolocando ({recolocaciones})')
+                ros.parar()
+                (x0, z0), g = colocar_detras(sim, ros, d_obj)
+                rastro = Rastro((x0, z0), (g[0], g[2]))
+                historia, atasco, v_prev = [], {}, 0.0
+                ros.girar(args.enganche)       # el detector vuelve a engancharse
+                continue
             rastro.anadir(g[0], g[2])
             d_camino, (px, pz) = rastro.seguir(s[0], s[2], args.adelanto * 1000,
                                                lat_obj * 1000)
@@ -389,7 +404,7 @@ def seguir(sim, ros, args, escala_v, escala_w, carpeta, al_tick=None):
                 'lat_real_m': round(lateral(g, s), 4),
                 'angulo_guia_grados': round(angulo_a(s, g[0], g[2]), 2),
                 'giro_guia_grados': round(dif_ang(g[3], s[3]), 2),
-                'v_guia_ms': round(v_guia, 4),
+                'v_guia_ms': round(v_guia, 4), 'recolocaciones': recolocaciones,
                 'v_cmd': round(v / escala_v, 4), 'w_cmd': round(w / escala_w, 4),
                 'n_det_tick': len(nuevas), 'edad_det_s': round(time.time() - t_ult, 3),
                 'timestamp': m.timestamp if m else '', 'label': m.label if m else '',

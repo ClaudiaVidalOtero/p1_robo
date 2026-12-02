@@ -2,7 +2,8 @@
 
 El seguidor sigue al guía por su rastro con el controlador de calibración
 (p3_calibrar_guia.seguir, que usa la pose real: solo simulación) pasando por
-separaciones y desplazamientos laterales ALEATORIOS. Cada imagen nueva de
+separaciones y desplazamientos laterales ALEATORIOS. Si se atasca en el
+escenario, se recoloca detrás del guía y sigue (columna recolocaciones). Cada imagen nueva de
 camera/image_raw se guarda con la pose del guía y del seguidor de ese instante
 y con la salida de detected_object, para:
   1. calibrar la cámara usando la pelota verde como referencia (p3_etiquetar.py),
@@ -40,7 +41,8 @@ def main():
     ap.add_argument('--semilla', type=int, default=0)
     ap.add_argument('--d-min', type=float, default=0.20, help='m')
     ap.add_argument('--d-max', type=float, default=1.40, help='m')
-    ap.add_argument('--lat-max', type=float, default=0.08, help='m (±)')
+    ap.add_argument('--lat-max', type=float, default=0.04,
+                    help='m (±); con 0,08 el seguidor rozaba el borde y se atascaba')
     ap.add_argument('--fase', type=float, default=5.0, help='s por objetivo')
     ap.add_argument('--tilt', type=float, default=105.0, help='grados (el del perfil)')
     ap.add_argument('--escala-v', type=float, default=2.0,
