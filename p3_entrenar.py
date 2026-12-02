@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""P3 - Entrenamiento de la política (SAC, Stable-Baselines3) sobre RoboboP3Env.
+
+Por qué SAC (como en la P1, y es lo que presupone el enunciado, 2.1 y 6.3):
+acciones continuas (v, w) y aprendizaje FUERA DE POLÍTICA con búfer de
+repetición: cada transición se reutiliza muchas veces, y aquí cada paso cuesta
+tiempo real (~0,21 s, CAMBIOS 20). La entropía automática regula la
+exploración sin ajustarla a mano.
+
+Modos (desde la raíz del repo; RoboboSim en Follow City con el guía en C4 y el
+puente con modules:="['camera','sim']" -- 'object_recognition' solo si el
+perfil usa guia.fuente = detected_object):
+
+    python3 p3_entrenar.py aleatorio --episodios 8            # línea base
+    python3 p3_entrenar.py entrenar --pasos 30000 --semilla 0
+    python3 p3_entrenar.py entrenar --pasos 10000 --continuar p3_checkpoints/sac_s0/sac_s0_10000_steps.zip
+    python3 p3_entrenar.py probar --modelo p3_modelos/politica_sac_s0.zip --episodios 2
+
+Salidas:
+    p3_logs/monitor_<etiqueta>.monitor.csv   una fila por episodio (r, l, t, desenlace)
+    p3_logs/pasos_<etiqueta>.csv             una fila por paso (registro del entorno)
+    p3_modelos/politica_<etiqueta>.zip       modelo final (+ _buffer.pkl para continuar)
+    p3_checkpoints/<etiqueta>/                copias intermedias (modelo y búfer)
+"""
+
+import argparse
+import json
+import os
+import time
+
+import numpy as np
+
+from p3_entorno import RoboboP3Env
+
+RUTA_LOGS = 'p3_logs'
+RUTA_MODELOS = 'p3_modelos'
+RUTA_CHECKPOINTS = 'p3_checkpoints'
+
+# Hiperparámetros de SAC. Cada paso cuesta tiempo real: una actualización por
+# paso (lo que da tiempo entre pasos sin pasar del 0,5 s de cmd_vel) y un
+# arranque con acciones aleatorias para llenar el búfer.
+HIPER_SAC = {
+    'learning_rate': 3e-4,
+    'buffer_size': 100_000,
+    'learning_starts': 1000,
+    'batch_size': 256,
+    'tau': 0.005,
+    'gamma': 0.99,
+    'train_freq': 1,
+    'gradient_steps': 1,
+    'ent_coef': 'auto',
+    'policy_kwargs': {'net_arch': [256, 256]},
+}
+
+
+def crear_env(args, etiqueta, registro=True):
+    ruta = os.path.join(RUTA_LOGS, f'pasos_{etiqueta}.csv') if registro else None
+    return RoboboP3Env(args.perfil, pasos_max=args.pasos_max, registro=ruta,
+                       config_guia=args.config_guia, verbose=args.detalle)
+
+
+def resumen_episodios(env, politica, n, titulo):
+    """Ejecuta n episodios (politica=None: aleatoria) e imprime el desenlace de cada uno."""
+    print(f'\n{titulo}\n' + '-' * len(titulo))
+    res = []
+    t0 = time.time()
+    pasos_tot = 0
+    for ep in range(n):
+        obs, _ = env.reset()
+        total, pasos, fin, info = 0.0, 0, False, {}
+        while not fin:
+            a = env.action_space.sample() if politica is None else politica(obs)
+            obs, r, term, trunc, info = env.step(a)
+            total += r
+            pasos += 1
+            fin = term or trunc
+        pasos_tot += pasos
+        res.append((total, pasos, info['desenlace']))
+        print(f'episodio {ep + 1:2d}  pasos {pasos:4d}  recompensa {total:8.2f}  {info["desenlace"]}')
+    r = np.array([x[0] for x in res])
+    print(f'\nrecompensa media {r.mean():.2f} (desv. {r.std():.2f}); longitud media '
+          f'{np.mean([x[1] for x in res]):.1f} pasos; desenlaces '
+          f'{ {d: sum(x[2] == d for x in res) for d in {x[2] for x in res}} }; '
+          f'{(time.time() - t0) / max(pasos_tot, 1):.3f} s/paso (con reinicios)')
+
+
+def modo_aleatorio(args):
+    env = crear_env(args, f'aleatorio_s{args.semilla}')
+    env.action_space.seed(args.semilla)
+    try:
+        resumen_episodios(env, None, args.episodios, 'POLÍTICA ALEATORIA (línea base)')
+    finally:
+        env.close()
+
+
+def modo_entrenar(args):
+    from stable_baselines3 import SAC
+    from stable_baselines3.common.callbacks import CheckpointCallback
+    from stable_baselines3.common.monitor import Monitor
+
+    etiqueta = args.etiqueta or f'sac_s{args.semilla}'
+    os.makedirs(RUTA_LOGS, exist_ok=True)
+    os.makedirs(RUTA_MODELOS, exist_ok=True)
+    env = Monitor(crear_env(args, etiqueta),
+                  filename=os.path.join(RUTA_LOGS, f'monitor_{etiqueta}'),
+                  info_keywords=('desenlace',), override_existing=not args.continuar)
+    try:
+        if args.continuar:
+            modelo = SAC.load(args.continuar, env=env)
+            buf = args.continuar.replace('.zip', '_buffer.pkl')
+            buf = buf if os.path.exists(buf) else os.path.join(
+                os.path.dirname(args.continuar),
+                os.path.basename(args.continuar).replace('_steps.zip', '_steps.pkl')
+                .replace(etiqueta, f'{etiqueta}_replay_buffer'))
+            if os.path.exists(buf):
+                modelo.load_replay_buffer(buf)
+                print(f'Búfer cargado: {buf} ({modelo.replay_buffer.size()} transiciones)')
+            else:
+                print('AVISO: sin búfer de repetición; se continúa con el búfer vacío.')
+        else:
+            modelo = SAC('MlpPolicy', env, verbose=1, seed=args.semilla,
+                         tensorboard_log=None, **HIPER_SAC)
+        # Configuración usada, junto al modelo (entregable: modelo + configuración)
+        with open(os.path.join(RUTA_MODELOS, f'politica_{etiqueta}.json'), 'w', encoding='utf-8') as fh:
+            json.dump({'algoritmo': 'SAC', 'hiperparametros': HIPER_SAC, 'semilla': args.semilla,
+                       'perfil': args.perfil, 'config_guia': args.config_guia,
+                       'pasos': args.pasos, 'pasos_max_episodio': args.pasos_max,
+                       'continuar': args.continuar}, fh, indent=2, ensure_ascii=False)
+        cb = CheckpointCallback(save_freq=args.checkpoint,
+                                save_path=os.path.join(RUTA_CHECKPOINTS, etiqueta),
+                                name_prefix=etiqueta, save_replay_buffer=True)
+        print(f'\nEntrenando SAC {args.pasos} pasos ({etiqueta}); copias cada {args.checkpoint} '
+              f'pasos en {RUTA_CHECKPOINTS}/{etiqueta}/. Ctrl-C guarda y sale.\n')
+        t0, pasos0 = time.time(), modelo.num_timesteps
+        try:
+            modelo.learn(total_timesteps=args.pasos, callback=cb,
+                         reset_num_timesteps=not args.continuar, log_interval=5)
+        except KeyboardInterrupt:
+            print('\nInterrumpido por el usuario.')
+        except Exception:
+            modelo.save(os.path.join(RUTA_MODELOS, f'politica_{etiqueta}_interrumpido'))
+            modelo.save_replay_buffer(os.path.join(RUTA_MODELOS, f'politica_{etiqueta}_interrumpido_buffer'))
+            print('\nERROR: modelo y búfer guardados como *_interrumpido.')
+            raise
+        ruta = os.path.join(RUTA_MODELOS, f'politica_{etiqueta}')
+        modelo.save(ruta)
+        modelo.save_replay_buffer(ruta + '_buffer')
+        dt = time.time() - t0
+        print(f'\nModelo: {ruta}.zip  ({dt / 60:.1f} min, {dt / max(modelo.num_timesteps - pasos0, 1):.3f} '
+              f's por paso con reinicios y actualizaciones)')
+    finally:
+        env.close()
+
+
+def modo_probar(args):
+    from stable_baselines3 import SAC
+    etiqueta = args.etiqueta or 'prueba_' + os.path.basename(args.modelo).removesuffix('.zip')
+    env = crear_env(args, etiqueta)
+    try:
+        modelo = SAC.load(args.modelo)
+        resumen_episodios(env, lambda o: modelo.predict(o, deterministic=True)[0],
+                          args.episodios, f'POLÍTICA {args.modelo} (determinista)')
+    finally:
+        env.close()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('modo', choices=['aleatorio', 'entrenar', 'probar'])
+    ap.add_argument('--perfil', default='perfil_sim.json')
+    ap.add_argument('--config-guia', default='C4', help='configuración del guía en RoboboSim (se pone a mano)')
+    ap.add_argument('--pasos', type=int, default=30000)
+    ap.add_argument('--pasos-max', type=int, default=None, help='pasos por episodio (si no, el del perfil)')
+    ap.add_argument('--semilla', type=int, default=0)
+    ap.add_argument('--etiqueta', default=None)
+    ap.add_argument('--checkpoint', type=int, default=2500)
+    ap.add_argument('--continuar', default=None, help='.zip de un checkpoint o modelo')
+    ap.add_argument('--episodios', type=int, default=8)
+    ap.add_argument('--modelo', default=None)
+    ap.add_argument('--detalle', action='store_true')
+    args = ap.parse_args()
+    {'aleatorio': modo_aleatorio, 'entrenar': modo_entrenar, 'probar': modo_probar}[args.modo](args)
+
+
+if __name__ == '__main__':
+    main()

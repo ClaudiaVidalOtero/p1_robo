@@ -17,3 +17,6 @@ p3_datos/**/*.png
 p3_datos/**/*.jpg
 # Datasets del detector (.npz, ~80 MB): se regeneran con p3_etiquetar.py dataset
 p3_datos/*.npz
+# P3: copias intermedias y búferes de repetición de SAC (grandes; se regeneran)
+p3_checkpoints/
+p3_modelos/*_buffer.pkl

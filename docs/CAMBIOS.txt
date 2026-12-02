@@ -647,3 +647,23 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
               del comportamiento del guía, no solo de la percepción).
   - Efecto: probado contra el simulador (8 s girando: 29 imágenes, 3,5/s; y
             parada con Enter). En el real queda por probar mañana.
+
+
+-----------------------------------------------------------------
+[2026-12-02] 22. p3_entrenar.py: SAC sobre RoboboP3Env
+-----------------------------------------------------------------
+  - Qué:    Script nuevo con tres modos: aleatorio (línea base), entrenar (SAC,
+            Monitor por episodio con el desenlace, registro por paso del
+            entorno, copias cada 2500 pasos con búfer de repetición, Ctrl-C
+            guarda) y probar (política determinista). --continuar reanuda
+            desde una copia con su búfer. Junto al modelo se guarda un JSON con
+            hiperparámetros, perfil, configuración del guía y semilla.
+            .gitignore: p3_checkpoints/ y p3_modelos/*_buffer.pkl.
+  - Por qué: SAC = acciones continuas + fuera de política (reutiliza cada paso,
+            que cuesta tiempo real); es lo que presupone el enunciado.
+            Hiperparámetros como en la P1 (lr 3e-4, lote 256, gamma 0,99, una
+            actualización por paso), con learning_starts 1000 y búfer 100 000.
+  - Efecto: prueba de humo de 300 pasos (episodios de 100) en sim: 0,30 s por
+            paso con reinicios; los 3 episodios aleatorios acaban en "perdido";
+            copias y reanudación con búfer funcionan. Pendiente: línea base
+            aleatoria (8 episodios) y el entrenamiento largo en C4.
