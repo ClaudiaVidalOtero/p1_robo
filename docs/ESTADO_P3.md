@@ -8,23 +8,21 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
   conocidas, carril, motores, detected_object real).
 
 ## Dónde estamos
+- 02/12 noche: detector propio entrenado (CAMBIOS 18): recall >= 0,88 de 0,35 a 1,35 m frente a
+  0-0,6 de detected_object por debajo de 0,85 m. Carril OpenCV v1 (CAMBIOS 17). perfil_sim.json.
 - Repo reorganizado (CAMBIOS 1). Aún no hay entorno, percepción ni política de la P3.
 - `p3_sondear_guia.py` escrito (CAMBIOS 2, 5), **aún sin datos**. Topic real:
   `/robobo/robot_0/smartphone/detected_object` (DetectedObject: x, y, width, height,
   confidence, label, timestamp). Solo publica si detecta; puede repetir detecciones viejas.
 
 ## Siguiente paso
-1. DETECTOR PROPIO DEL GUÍA sobre image_raw (CAMBIOS 13):
-   a. Captura de imágenes en sim siguiendo al guía (p3_calibrar_guia ya lo hace) a 0,2-1,2 m,
-      con la pose real guardada por imagen.
-   b. Etiquetado automático en sim (caja del guía desde la verdad del terreno / segmentación)
-      y borrado de la pelota verde de las imágenes de entrenamiento.
-   c. CNN ligera (p. ej. YOLOv8n con ultralytics, CPU) -> salida: visible, x, tamaño, confianza.
-   d. Imágenes del robot real etiquetadas a mano para afinar y medir la transferencia.
-2. Detección de carril (OpenCV) sobre image_raw con tilt 105 + indicador de validez.
-3. Entorno Gymnasium P3 + perfiles perfil_sim.json / perfil_real.json.
-4. SAC en sim (C4) -> evaluación -> real.
-5. Medir motores aparte (varias repeticiones) para el escalado de la acción.
+1. Laboratorio 03/12 19:00: p3_capturar_real.py guia / carril / motores (+ comprobar si la
+   imagen real sale en espejo: poner algo escrito delante).
+2. Detector propio: más datos a 0,2-0,35 m; criterio de mejor época con la localización;
+   evaluarlo en imágenes reales (sin reentrenar) y afinarlo con ellas.
+3. Carril: quitar la caja del guía antes de buscar líneas; calibrarlo en real.
+4. Entorno Gymnasium P3 (guía con el detector propio + carril, edad de las detecciones,
+   reset que espera a la 1ª detección) + perfil_real.json -> SAC en sim (C4) -> real.
 
 ## Decisiones tomadas
 - 02/12: la separación objetivo NO está fijada en la P3 ("separación segura"): se elegirá
