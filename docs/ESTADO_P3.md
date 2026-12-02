@@ -9,19 +9,23 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
   confidence, label, timestamp). Solo publica si detecta; puede repetir detecciones viejas.
 
 ## Siguiente paso
-1. ~~Puente + `--descubrir`~~ HECHO 01/12: publica `smartphone/detected_object`, `camera/image_raw`,
-   `base/odom`, `sim/objects` (este último privilegiado: solo métricas/reinicio en sim).
-2. ~~`--escuchar` cerca~~ HECHO (CAMBIOS 6): 5 Hz de mensajes, ~3,5 Hz de detecciones nuevas, label 'robobo'.
-   Sin guía HECHO (CAMBIOS 7): no publica nada; x = centro horizontal en px (0-480).
-   Calibración por BARRIDO (CAMBIOS 10): el guía nunca se para. Latencia ~0,25 s cuando detecta,
-   hasta ~1,5-2 s tras un cambio brusco; con tilt 75 casi no detecta de cerca.
-   Barrido tilt 105 HECHO (CAMBIOS 11): la caja = base del guía, (x,y) = centro. PROBLEMA: muy pocas
-   detecciones y casi ninguna < 0,7 m. DECISIÓN PENDIENTE: detected_object tal cual / detector propio / ambos.
-3. Con la salida: tipo/campos de `detected_object`, frecuencia y si publica sin detección →
-   diseñar la parte del guía en la observación (visible, posx, tamaño) y su normalización.
-4. A la vez: detección de carril desde `camera/image_raw`.
+1. Calibración COMPLETA siguiendo al guía con el puente CON cámara:
+   `python3 p3_calibrar_guia.py --etiqueta sim --objetivos 0.25 0.35 0.5 0.65 0.8 1.0 1.2 --fase 10`
+   -> tasa de detección y latencia frente a distancia; elegir la separación objetivo.
+2. Detección de carril (OpenCV) sobre image_raw con tilt 105 + indicador de validez.
+3. Entorno Gymnasium P3 (guía + carril, edad de la detección en la observación,
+   reset que espera a la 1ª detección), perfiles perfil_sim.json / perfil_real.json.
+4. SAC en sim (C4) -> evaluación -> real.
+5. Si el pipeline funciona en sim antes del ~07/12: detector propio del guía sobre image_raw
+   (se valora; además no depende de la pelota) como variante comparada.
 
 ## Decisiones tomadas
+- 02/12: la separación objetivo NO está fijada en la P3 ("separación segura"): se elegirá
+  donde el detector es fiable según la calibración (la banda 0,25-0,50 era de la P1).
+- 02/12: percepción del guía principal = detected_object (lo que recomienda el enunciado);
+  detector propio = mejora posterior si da tiempo (ver Siguiente paso 5).
+- 02/12: cmd_vel en sim mueve x2,0 (v) y x1,9 (w) lo pedido -> escalado en el perfil.
+- 02/12: tilt 105 (se ve el guía entero y el carril).
 - Guía visible = DetectedObject con timestamp nuevo hace < X ms (perfil); sin detección no llega mensaje.
 - Registro de cambios de la P3: `docs/CAMBIOS.txt` (P1/P2 en `P1/docs/CAMBIOS.txt`).
 - Algoritmo previsto: SAC (es lo que presupone el enunciado; pendiente confirmar).

@@ -315,3 +315,49 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             con memoria/antigüedad en la observación, (b) un detector propio
             sobre image_raw, o (c) ambos. Pendiente de probar si mejora sin el
             módulo de cámara activo o con el simulador más ligero.
+
+
+-----------------------------------------------------------------
+[2026-12-02] 12. Calibración siguiendo al guía por su rastro; motores x2; fuera código muerto
+-----------------------------------------------------------------
+  - Qué:    * Se descarta el barrido (seguidor quieto): cuando el guía entra en la
+              imagen el detector tarda 2-5 s en engancharlo, así que el guía
+              salía de la banda antes de haber detecciones. Probado sin el módulo
+              de cámara: primera detección a los 4,5-4,7 s (no mejora), después
+              unas 4 detecciones/s.
+            * p3_calibrar_guia.py reescrito: el seguidor se coloca una vez y SIGUE
+              al guía con cmd_vel por su RASTRO (posiciones pasadas del guía,
+              persecución de un punto 0,15 m por delante) con la verdad del
+              terreno; la velocidad es la del guía (estimada en 0,5 s) más
+              kd*(separación por el camino - objetivo). Recorre una serie de
+              separaciones objetivo y registra en cada tick (0,1 s) la verdad del
+              terreno y la detección. Primero, prueba de motores sobre la calzada.
+              Al final ajusta tamaño ~ k/d, x frente a ángulo, latencia (desfase de
+              máxima correlación) y % de ticks con detección reciente por distancia.
+            * La primera versión apuntaba en línea recta a un punto detrás del
+              guía: en una curva cortó por fuera de la calzada y el seguidor quedó
+              atascado (giraba, pero no avanzaba). De ahí el rastro.
+            * Borrado p3_latencia_guia.py (código muerto): su medida (escalón) la
+              sustituye la correlación x-ángulo durante el seguimiento. Los
+              resultados de CAMBIOS 10 se obtuvieron con la versión del commit
+              c420771.
+            * README: sección sobre la información privilegiada del simulador
+              (teletransporte y poses), qué se usa, dónde y por qué es válido.
+  - Resultados (prueba corta sin módulo de cámara, objetivos 0,50/0,35/0,25/0,50 m,
+            p3_logs/calib_guia_prueba_rastro_20261202_154907.*):
+            * Motores en sim: v real = 2,00 x v pedida; w real = 1,90-1,93 x w
+              pedida. Lo que pedía la P1 como 0,25 m/s eran en realidad 0,5 m/s.
+              Va al perfil (escalado de la acción) y es la primera medida del
+              reality gap de motores.
+            * El seguimiento alcanza las separaciones (d real 0,488 / 0,259 /
+              0,467 m).
+            * width ~ 72,9 / d px (error mediano al invertir 0,06 m); sqrt(w*h) ~
+              39,0 / d (0,06 m); height peor (0,10 m) y a 0,25 m sale 0 (caja
+              cortada abajo).
+            * Detecciones en la banda: 0,0/s a 0,35 m y 0,2/s a 0,25 m; a 0,50 m,
+              0,7-2,6/s. Latencia estimada 1,7 s (correlación -0,75, pocas
+              muestras).
+            * Signo: x disminuye cuando crece el ángulo en ejes de RoboboSim (-9,6
+              px por grado), como el POSX_SIGNO = -1 de la P1.
+  - Efecto: con detected_object la política estaría casi ciega en la banda
+            objetivo y con 1-2 s de retraso. Decisión propuesta en ESTADO_P3.

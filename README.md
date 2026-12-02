@@ -81,13 +81,33 @@ Si `--descubrir` no muestra nada bajo `/robobo/robot_0`, el puente no está
 conectado: revisar la IP, que el simulador (o la app del móvil) esté abierto y,
 con el robot real, que el PC y el móvil estén en la misma red.
 
+## Información privilegiada del simulador: qué se usa y dónde
+
+RoboboSim tiene una API remota (librería `robobosim`, la misma que usa el
+módulo `sim` del puente) que permite **leer la pose real** de los robots y
+objetos (`getRobotLocation`, `getObjectLocation('PATHFOLLOWROBOBO')`) y
+**teletransportar** el seguidor (`setRobotLocation`). Desde la interfaz de
+RoboboSim no se puede hacer; solo por código.
+
+El enunciado permite la información privilegiada **solo en simulación**. Aquí se
+usa únicamente para:
+
+- **calibrar** la percepción a distancias conocidas (`p3_calibrar_guia.py`: el
+  seguidor se coloca una vez detrás del guía y lo sigue con un controlador que
+  conoce las poses; ese controlador no es la política);
+- **reiniciar episodios** y **medir métricas** (separación, carril, contactos)
+  en entrenamiento y evaluación.
+
+**Nunca** entra en la observación ni en la política: en el robot real no existe.
+Allí, el equivalente es colocar el robot a mano con cinta métrica.
+
 ## Calibración de la detección del guía (sim)
 
-RoboboSim en Follow City con el guía parado y el puente del paso 3:
+RoboboSim en Follow City (el guía circulando) y el puente del paso 3 **con cámara**:
 
 ```bash
-python3 p3_calibrar_guia.py --etiqueta con_pelota
-python3 p3_calibrar_guia.py --etiqueta sin_pelota --quitar-pelota
+python3 p3_calibrar_guia.py --etiqueta sim                  # 0,50 ... 1,00 m, 8 s cada una
+python3 p3_calibrar_guia.py --objetivos 0.25 0.35 0.5 --fase 10
 ```
 
 ## Reproducción
