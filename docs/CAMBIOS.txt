@@ -530,3 +530,28 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             línea, pero el control de ancho deja la validez en 0 (03797.png).
             -> En ejecución se quitará la caja del detector propio antes de
             buscar líneas.
+
+
+-----------------------------------------------------------------
+[2026-12-02] 18. Primer detector propio entrenado: mucho mejor que detected_object en la banda
+-----------------------------------------------------------------
+  - Qué:    p3_detector.py entrenar --datos s1 s2 --validacion s2 --epocas 25
+            (3856 imágenes de entrenamiento; validación: 821 imágenes de OTRA
+            sesión, 680 con el guía). Modelo: p3_modelos/detector_guia.pt (+ .json
+            con métricas). Registro: p3_logs/detector_entrenamiento.csv. Figuras:
+            p3_graficas/detector_recall.png y detector_entrenamiento.png (leyenda
+            arriba y n por tramo, para que se lea).
+  - Resultados (validación, umbral 0,5):
+            * Mejor época por F1: la 14 (F1 0,976; P 0,994, R 0,959; error en u
+              12,7 px; error de ancho 7,8 %). Las últimas épocas localizan mejor
+              (época 25: 6,8 px y 5,6 %) con el mismo F1 -> el criterio de mejor
+              época debe tener en cuenta también la localización.
+            * Fracción de imágenes con guía detectado, propio frente a
+              detected_object: 0,35 m 1,00/0,00 | 0,45 m 1,00/0,60 | 0,55 m
+              0,96/0,23 | 0,65 m 0,88/0,25 | 0,75 m 0,91/0,39 | 0,85-1,05 m
+              ~0,96-1,00 los dos | 1,25 m 1,00/0,02 | 1,35 m 1,00/0,00.
+            * Inferencia: 15 ms por imagen en CPU (cabe de sobra en un periodo de
+              control de 0,2 s).
+  - Limitaciones: a 0,25 m solo hay 7 imágenes de validación (recall 0,57): falta
+            cubrir mejor las distancias cortas. Es sim con la pelota borrada; la
+            transferencia al real se mide con las imágenes del laboratorio.

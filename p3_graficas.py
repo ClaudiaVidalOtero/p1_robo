@@ -96,16 +96,19 @@ def ancho_distancia(filas, salida):
 def detector_recall(info, salida):
     tr = info['metricas_validacion']['por_distancia']
     d = np.array([t['d_m'] for t in tr])
-    fig, ax = plt.subplots(figsize=(6.0, 3.4))
+    fig, ax = plt.subplots(figsize=(6.4, 3.8))
     ax.bar(d - 0.021, [t['recall_propio'] for t in tr], width=0.04, color=AZUL,
            label='detector propio (CNN, sin pelota)')
     ax.bar(d + 0.021, [t['recall_detected_object'] for t in tr], width=0.04, color=NARANJA,
            label='detected_object (último mensaje < 0,5 s)')
-    ax.set_xlabel('Distancia real entre centros (m)')
-    ax.set_ylabel('Fracción de imágenes con guía detectado')
-    ax.set_title('Detección del guía: detector propio frente a detected_object (validación)')
+    for x, t in zip(d, tr):          # nº de imágenes de cada tramo, bajo el eje
+        ax.text(x, -0.13, f'n={t["n"]}', ha='center', va='top', fontsize=7, color=GRIS)
+    ax.set_xlabel('Distancia real entre centros (m)', labelpad=14)
+    ax.set_ylabel('Fracción con guía detectado')
+    ax.set_title('Detección del guía en validación (sesión s2)')
     ax.set_ylim(0, 1.05)
-    ax.legend(loc='lower right', frameon=False)
+    ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1.07), ncol=2, frameon=False,
+              fontsize=8)
     fig.tight_layout()
     fig.savefig(os.path.join(RUTA, salida))
     plt.close(fig)
