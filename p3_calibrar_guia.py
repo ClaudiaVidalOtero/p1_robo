@@ -21,8 +21,9 @@ relación x <-> ángulo al guía, alcance, tasa de detecciones en la banda
 objetivo, latencia (desfase que maximiza la correlación entre x y el ángulo
 real) y escala real de cmd_vel en el simulador (prueba inicial de motores).
 
-INFORMACIÓN PRIVILEGIADA: la pose de los robots (lectura y colocación) se toma
-con conexión directa a RoboboSim. Solo se usa en esta herramienta de
+INFORMACIÓN PRIVILEGIADA: la pose de los robots se lee del módulo sim del
+puente (sim/robot_location, sim/objects) y el seguidor se coloca con conexión
+directa a RoboboSim. Solo se usa en esta herramienta de
 calibración en simulación: el controlador de aquí NO es la política y nada de
 esto entra en la observación.
 
@@ -60,7 +61,7 @@ from geometry_msgs.msg import Twist
 from rclpy.node import Node
 from sensor_msgs.msg import Image
 
-from robobo_ros2_interfaces.msg import DetectedObject
+from robobo_ros2_interfaces.msg import DetectedObject, RobotLocation, SimObjectArray
 
 NS = '/robobo/robot_0'
 ID_SEGUIDOR = 0
@@ -71,11 +72,6 @@ RUTA_LOGS = 'p3_logs'
 # ---------------------------------------------------------------------
 # Geometría
 # ---------------------------------------------------------------------
-
-def pose(d):
-    """Dict de RoboboSim -> (x mm, y mm, z mm, rumbo grados)."""
-    return d['position']['x'], d['position']['y'], d['position']['z'], d['rotation']['y']
-
 
 def dif_ang(a, b):
     """a - b en grados, en (-180, 180]."""
@@ -103,26 +99,17 @@ def angulo_a(s, px, pz):
 # ---------------------------------------------------------------------
 
 class Simulador:
+    """Conexión directa a RoboboSim, SOLO para teletransportar el seguidor.
+
+    Las poses se leen por ROS (sim/robot_location y sim/objects, 10 Hz): la
+    caché de robobosim para el robot 0 se congela a veces (CAMBIOS 14).
+    """
+
     def __init__(self, ip):
         from robobosim.RoboboSim import RoboboSim
         self.sim = RoboboSim(ip)
         self.sim.connect()
         time.sleep(0.5)          # que procese la autenticación
-
-    def _esperar(self, leer, espera=5.0):
-        t0 = time.time()
-        while time.time() - t0 < espera:
-            d = leer()
-            if d is not None:
-                return pose(d)
-            time.sleep(0.05)
-        raise RuntimeError('RoboboSim no devuelve la posición. ¿Está abierto Follow City?')
-
-    def seguidor(self):
-        return self._esperar(lambda: self.sim.getRobotLocation(ID_SEGUIDOR))
-
-    def guia(self):
-        return self._esperar(lambda: self.sim.getObjectLocation(OBJ_GUIA))
 
     def colocar_seguidor(self, x, y, z, rumbo):
         self.sim.setRobotLocation(ID_SEGUIDOR, position={'x': x, 'y': y, 'z': z},
@@ -133,13 +120,13 @@ class Simulador:
             self.sim.disconnect()
 
 
-def esperar_recta(sim, ventana=1.0, tol_grados=1.0, espera=120.0):
+def esperar_recta(ros, ventana=1.0, tol_grados=1.0, espera=120.0):
     """Pose del guía cuando su rumbo cambia menos de tol_grados en `ventana` s."""
     t0 = time.time()
     while time.time() - t0 < espera:
-        a = sim.guia()
-        time.sleep(ventana)
-        b = sim.guia()
+        a = ros.guia()
+        ros.girar(ventana)
+        b = ros.guia()
         if abs(dif_ang(b[3], a[3])) < tol_grados:
             return b
     raise RuntimeError('El guía no ha ido recto en 120 s.')
@@ -154,15 +141,53 @@ class Ros(Node):
         super().__init__('p3_calibrar_guia')
         self.det = []            # (t_recepcion, DetectedObject), en orden de llegada
         self.img = None
+        self.t_img = None        # hora de recepción de self.img
         self.n_img = 0
         self.create_subscription(DetectedObject, NS + '/smartphone/detected_object',
                                  lambda m: self.det.append((time.time(), m)), 10)
         self.create_subscription(Image, NS + '/smartphone/camera/image_raw',
                                  self._cb_img, 1)
+        # Pose del seguidor desde el módulo sim del puente: la caché de robobosim
+        # para el robot 0 deja de actualizarse a veces mientras se mueve (CAMBIOS 14).
+        self.pose_seg = None     # (x, y, z, rumbo)
+        self.t_pose = None
+        self.create_subscription(RobotLocation, NS + '/sim/robot_location', self._cb_pose, 10)
+        self.pose_guia = None
+        self.t_guia = None
+        self.create_subscription(SimObjectArray, NS + '/sim/objects', self._cb_objetos, 10)
         self.pub = self.create_publisher(Twist, NS + '/base/cmd_vel', 10)
+
+    def _cb_pose(self, m):
+        self.pose_seg = (m.position.x, m.position.y, m.position.z, m.rotation.y)
+        self.t_pose = time.time()
+
+    def _cb_objetos(self, m):
+        for o in m.objects:
+            if o.object_id == OBJ_GUIA:
+                self.pose_guia = (o.position.x, o.position.y, o.position.z, o.rotation.y)
+                self.t_guia = time.time()
+
+    def guia(self, edad_max=0.5):
+        """Pose del guía (mm, grados) recibida hace menos de edad_max s."""
+        t0 = time.time()
+        while self.t_guia is None or time.time() - self.t_guia > edad_max:
+            rclpy.spin_once(self, timeout_sec=0.02)
+            if time.time() - t0 > 3.0:
+                raise RuntimeError('No llega sim/objects con PATHFOLLOWROBOBO: ¿Follow City?')
+        return self.pose_guia
+
+    def seguidor(self, edad_max=0.5):
+        """Pose del seguidor (mm, grados) recibida hace menos de edad_max s."""
+        t0 = time.time()
+        while self.t_pose is None or time.time() - self.t_pose > edad_max:
+            rclpy.spin_once(self, timeout_sec=0.02)
+            if time.time() - t0 > 3.0:
+                raise RuntimeError('No llega sim/robot_location: ¿módulo sim en el puente?')
+        return self.pose_seg
 
     def _cb_img(self, m):
         self.img = m
+        self.t_img = time.time()
         self.n_img += 1
 
     def girar(self, segundos):
@@ -205,21 +230,21 @@ class Ros(Node):
 # Prueba de motores: escala real de cmd_vel en el simulador
 # ---------------------------------------------------------------------
 
-def probar_motores(sim, ros, v=0.15, w=0.5, t=2.0):
+def probar_motores(ros, v=0.15, w=0.5, t=2.0):
     """Manda (v, 0) y luego (0, w) durante t s y mide lo que se mueve de verdad.
 
     Devuelve (v_real/v, w_real/w). w_real en rad/s con el convenio de ROS
     (> 0 = giro a la izquierda): el rumbo de Unity crece en sentido horario.
     """
     def aplicar(vv, ww):
-        a = sim.seguidor()
+        a = ros.seguidor()
         t0 = time.time()
         while time.time() - t0 < t:
             ros.velocidad(vv, ww)
             ros.girar(0.1)
         ros.parar()
         ros.girar(0.5)
-        return a, sim.seguidor()
+        return a, ros.seguidor()
 
     a, b = aplicar(v, 0.0)
     v_real = distancia(a, b) / t
@@ -278,32 +303,55 @@ class Rastro:
         return s_camino, (self.p[j][0] + lat_mm * dz / n, self.p[j][1] - lat_mm * dx / n)
 
 
-def colocar_detras(sim, d):
+def colocar_detras(sim, ros, d):
     """Coloca el seguidor d m detrás del guía (con el guía en recta), mismo rumbo.
 
     Devuelve ((x, z) del seguidor, pose del guía). Teletransporte por la API de
     RoboboSim: solo en calibración/reinicio en simulación.
     """
-    g = esperar_recta(sim)
+    g = esperar_recta(ros)
     r = math.radians(g[3])
     x0, z0 = g[0] - d * 1000 * math.sin(r), g[2] - d * 1000 * math.cos(r)
-    sim.colocar_seguidor(x0, sim.seguidor()[1], z0, g[3])
+    sim.colocar_seguidor(x0, ros.seguidor()[1], z0, g[3])
     return (x0, z0), g
 
 
-def seguir(sim, ros, args, escala_v, escala_w, carpeta):
-    """Sigue al guía por su rastro pasando por los objetivos de separación."""
+def vigilar_atasco(estado, t, s, v_mandada, v_min=0.05, espera=1.5, tol_mm=5.0):
+    """Para si se manda avanzar (> v_min m/s reales) y la pose no cambia en `espera` s.
+
+    Cubre las dos causas vistas: seguidor atascado fuera de la calzada y pose
+    congelada (el controlador iría a ciegas).
+    """
+    if v_mandada < v_min or 'pose' not in estado             or math.hypot(s[0] - estado['pose'][0], s[2] - estado['pose'][2]) > tol_mm:
+        estado['pose'], estado['t'] = s, t
+        return
+    if t - estado['t'] > espera:
+        raise RuntimeError('El seguidor no se mueve aunque se le manda avanzar '
+                           '(atascado o pose congelada). Se para la captura.')
+
+
+def seguir(sim, ros, args, escala_v, escala_w, carpeta, al_tick=None):
+    """Sigue al guía por su rastro pasando por los objetivos de separación.
+
+    al_tick(fila, g, s): si se pasa, se llama en cada tick con la fila
+    registrada y las poses del guía y del seguidor (p. ej. para guardar
+    imágenes con su verdad del terreno: p3_capturar_sim.py).
+    """
     d0 = args.objetivos[0]
-    (x0, z0), g = colocar_detras(sim, d0)
+    (x0, z0), g = colocar_detras(sim, ros, d0)
     rastro = Rastro((x0, z0), (g[0], g[2]))
 
     filas = []
-    fases = [(d, lat) for d in args.objetivos for lat in args.laterales]
+    # pares (separación, lateral) en orden; p3_capturar_sim.py pasa los suyos en args.pares
+    fases = getattr(args, 'pares', None) or [
+        (d, lat) for d in args.objetivos for lat in args.laterales]
     # fase -1: enganche del detector, sin registrar como calibración
     plan = [(-1, d0, 0.0, args.enganche)] + [
         (i, d, lat, args.fase) for i, (d, lat) in enumerate(fases)]
     t_inicio = time.time()
     historia = []            # (t, pose del guía) para estimar su velocidad
+    atasco = {}              # estado de vigilar_atasco
+    v_prev = 0.0
     for fase, d_obj, lat_obj, dur in plan:
         t_fase = time.time()
         foto_hecha = False
@@ -311,8 +359,9 @@ def seguir(sim, ros, args, escala_v, escala_w, carpeta):
             t_tick = time.time()
             n_det = len(ros.det)
             ros.girar(args.tick)
-            g, s = sim.guia(), sim.seguidor()
+            g, s = ros.guia(), ros.seguidor()
             d_real = distancia(g, s)
+            vigilar_atasco(atasco, t_tick, s, v_prev)
             rastro.anadir(g[0], g[2])
             d_camino, (px, pz) = rastro.seguir(s[0], s[2], args.adelanto * 1000,
                                                lat_obj * 1000)
@@ -328,6 +377,7 @@ def seguir(sim, ros, args, escala_v, escala_w, carpeta):
                 v = 0.0
             w = max(-args.w_max, min(args.w_max, -args.kw * math.radians(ang)))
             ros.velocidad(v / escala_v, w / escala_w)
+            v_prev = v
 
             nuevas = ros.det[n_det:]
             m = nuevas[-1][1] if nuevas else None
@@ -346,6 +396,8 @@ def seguir(sim, ros, args, escala_v, escala_w, carpeta):
                 'confidence': m.confidence if m else '', 'x': m.x if m else '',
                 'y': m.y if m else '', 'width': m.width if m else '',
                 'height': m.height if m else '', 'tilt': args.tilt})
+            if al_tick is not None:
+                al_tick(filas[-1], g, s)
             if m is not None and not foto_hecha and fase >= 0 \
                     and time.time() - t_fase > dur / 2:
                 ros.foto(os.path.join(carpeta, f'f{fase:02d}_d{d_obj:.2f}_l{lat_obj:+.2f}.png'), m)
@@ -353,7 +405,7 @@ def seguir(sim, ros, args, escala_v, escala_w, carpeta):
         if fase == -1:
             n = sum(f['n_det_tick'] for f in filas)
             print(f'Enganche: {n} detecciones en {args.enganche:.0f} s')
-        else:
+        elif not getattr(args, 'silencioso', False):
             resumen_fase(filas, fase, d_obj, lat_obj, args)
     ros.parar()
     return filas
@@ -452,9 +504,9 @@ def main():
         ros.parar()
         ros.mover_tilt(args.tilt)
         # prueba de motores sobre la calzada (lejos del guía), no donde haya quedado
-        colocar_detras(sim, 1.5)
+        colocar_detras(sim, ros, 1.5)
         ros.girar(0.5)
-        escala_v, escala_w = probar_motores(sim, ros)
+        escala_v, escala_w = probar_motores(ros)
         if escala_v < 0.1 or abs(escala_w) < 0.1:
             raise RuntimeError('El seguidor casi no se mueve con cmd_vel: revisa el puente.')
         filas = seguir(sim, ros, args, escala_v, escala_w, base)

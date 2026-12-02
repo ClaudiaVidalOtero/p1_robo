@@ -2,6 +2,11 @@
 
 Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 2026-12-02
 
+## Próximas citas
+- Jue 03/12 17:30: revisión con el profesor -> resultados + figuras + decisión del detector.
+- Jue 03/12 19:00: laboratorio con Robobos reales -> p3_capturar_real.py (guía a distancias
+  conocidas, carril, motores, detected_object real).
+
 ## Dónde estamos
 - Repo reorganizado (CAMBIOS 1). Aún no hay entorno, percepción ni política de la P3.
 - `p3_sondear_guia.py` escrito (CAMBIOS 2, 5), **aún sin datos**. Topic real:

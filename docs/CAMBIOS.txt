@@ -391,3 +391,36 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             referencia comparada (variante de la memoria). Además, así se puede
             entrenar SIN la pelota (borrándola de las imágenes de sim), que es lo
             que exige la P3.
+
+
+-----------------------------------------------------------------
+[2026-12-02] 14. Poses por ROS (la caché de robobosim se congela), captura en sim y en real
+-----------------------------------------------------------------
+  - Qué:    * p3_calibrar_guia.py: las poses del seguidor y del guía se leen por
+              ROS del módulo sim del puente (sim/robot_location y sim/objects,
+              10 Hz). La conexión directa a RoboboSim (Simulador) queda SOLO para
+              teletransportar. Nueva salvaguarda vigilar_atasco(): si se manda
+              avanzar y la pose no cambia en 1,5 s, se para. Gancho al_tick para
+              capturar imágenes y pares (d, lateral) explícitos. Borrado pose(),
+              que ya no se usa.
+            * p3_capturar_sim.py (nuevo): sigue al guía por separaciones (0,2-1,4
+              m) y laterales (±0,08 m) aleatorios y guarda cada imagen nueva de
+              image_raw con la pose del guía y del seguidor y la salida de
+              detected_object. Es la base del detector propio (CAMBIOS 13).
+            * p3_capturar_real.py (nuevo, para el laboratorio del 03/12): modos
+              guia (guía a distancia y lateral medidos a mano: imágenes + todos
+              los mensajes de detected_object), carril (posiciones conocidas en
+              el carril: imágenes) y motores (rectas y giros cronometrados con la
+              medida a mano: escala real de v y w). Probado contra el simulador.
+            * .gitignore: las imágenes de p3_datos no se versionan (pesan mucho);
+              los CSV sí.
+  - Por qué: en una captura de prueba el seguidor acabó a 3,8 m del guía, fuera
+            de la calzada: la pose del robot 0 que devolvía robobosim llevaba
+            congelada desde t≈10 s (decía (-1071, -1904) cuando estaba en (-418,
+            -1865)) y el controlador iba a ciegas. Lo más probable es que el
+            "atasco" de CAMBIOS 12 fuera esto mismo.
+            Motores medidos 9 veces: v x1,96-2,06 y w x1,69-1,93 (menor con w
+            pequeña). Los valores bajos (x0,16, x0,80) salen siempre en la primera
+            orden tras recolocar el robot, mientras se asienta: se descartan.
+  - Efecto: con poses por ROS, en una prueba de 40 s el seguidor sigue los
+            objetivos (d de 0,46 a 1,20 m) y guarda unas 5,4 imágenes/s.

@@ -10,3 +10,8 @@ antiguo_v1/
 
 # Vídeo de 150 MB: supera el límite de 100 MB de GitHub (se guarda solo en local)
 P2/video/C4.mp4
+
+# P3: imágenes capturadas (pesan mucho; se guardan en local y se entregan aparte).
+# Los CSV y metadatos de p3_datos sí se versionan.
+p3_datos/**/*.png
+p3_datos/**/*.jpg
