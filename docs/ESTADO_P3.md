@@ -26,7 +26,7 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
 
 ## Dudas abiertas
 - Pelota: el guía REAL no la lleva (confirmado 02/12). En sim no se quita con setObjectLocation.
-  Pendiente: (1) preguntar al profesorado si hay escena P3 sin pelota; (2) con la calibración,
+  NO hay escena sin pelota (confirmado 02/12). Pendiente: (2) con la calibración,
   ver si la caja de detected_object envuelve el cuerpo del guía o la pelota; (3) si depende de la
   pelota -> detector propio sobre image_raw, borrando la pelota de las imágenes de sim.
 - y, width, height: ¿qué miden? (y = 640 fijo con el tilt actual; w ~100, h ~37 con el guía muy cerca)
