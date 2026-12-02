@@ -1,0 +1,59 @@
+{
+  "_descripcion": "Perfil de SIMULACIÓN (RoboboSim, Follow City, multiplicador x1). Unidades en el sufijo de cada clave: _m metros, _mm milímetros, _grados, _rad, _s segundos, _hz hercios, _px píxeles, _ms m/s, _rads rad/s; sin sufijo = adimensional. Cambiar de entorno = elegir perfil_sim.json o perfil_real.json, sin tocar código.",
+  "entorno": "sim",
+  "camara": {
+    "_origen": "camera_info del puente en sim; inclinación, altura y adelanto ajustados con la pelota (p3_etiquetar.py calibrar, CAMBIOS 15-16)",
+    "tilt_grados": 105.0,
+    "pan_grados": 0.0,
+    "ancho": 480,
+    "alto": 640,
+    "fx": 384.0,
+    "fy": 384.0,
+    "cx": 240.0,
+    "cy": 320.0,
+    "pitch_grados": -19.2,
+    "altura_m": 0.330,
+    "adelanto_m": -0.039,
+    "espejo": true,
+    "frecuencia_esperada_hz": 10.0,
+    "antiguedad_max_imagen_s": 0.3
+  },
+  "carril": {
+    "_origen": "p3_carril.py; ancho medido entre centros de línea en sim (CAMBIOS 17)",
+    "x_min_m": 0.12,
+    "x_max_m": 0.90,
+    "y_max_m": 0.45,
+    "resolucion_m": 0.005,
+    "hsv_s_max": 60,
+    "hsv_v_min": 170,
+    "ancho_esperado_m": 0.26,
+    "x_ref_m": 0.30,
+    "ventanas": 12,
+    "margen_ventana_m": 0.04,
+    "pixeles_min_ventana": 6,
+    "busqueda_max_m": 0.35,
+    "escala_desplazamiento_m": 0.13,
+    "escala_angulo_rad": 0.6
+  },
+  "guia": {
+    "_origen": "detector propio p3_detector.py (CNN) entrenado en sim sin pelota",
+    "modelo": "p3_modelos/detector_guia.pt",
+    "confianza_min": 0.5,
+    "ancho_ref_px": 480,
+    "_normalizacion": "posx = (cu - 0,5) * 2 en [-1, 1]; tamaño = alto_caja / alto_imagen en [0, 1]"
+  },
+  "politica": {
+    "modelo": "p3_modelos/politica_sac.zip",
+    "v_max_ms": 0.25,
+    "w_max_rads": 1.0,
+    "escala_v": 2.0,
+    "escala_w": 1.85,
+    "_escalas": "velocidad real / velocidad pedida en cmd_vel (sim: v x2,0, w x1,7-1,9; CAMBIOS 14). Se divide la acción por la escala antes de publicar",
+    "periodo_control_s": 0.2
+  },
+  "seguridad": {
+    "tiempo_max_sin_carril_s": 1.0,
+    "tiempo_max_sin_guia_s": 1.5,
+    "validez_carril_min": 0.3
+  }
+}

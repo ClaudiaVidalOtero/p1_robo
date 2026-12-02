@@ -497,3 +497,36 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
               ampliada a 160 x 160 x 360 mm para que entren el móvil y las ruedas.
             * Entrenamiento del detector: s1 para entrenar y s2 para validar
               (sesiones distintas: sin fuga entre imágenes casi iguales).
+
+
+-----------------------------------------------------------------
+[2026-12-02] 17. Detección de carril (OpenCV, vista cenital en metros) y perfil_sim.json
+-----------------------------------------------------------------
+  - Qué:    * p3_carril.py (nuevo), clase DetectorCarril:
+              espejo -> máscara de blanco HSV (S <= 60, V >= 170) sin la caja del
+              guía -> vista cenital por homografía con el modelo de cámara (5 mm
+              por píxel, 0,12-0,90 m hacia delante, ±0,45 m) -> línea más cercana
+              a cada lado del eje (histograma del tercio cercano + 12 ventanas
+              deslizantes) -> parábola lateral(x) por línea -> centro del carril.
+              Salida: desplazamiento_m y angulo_rad a x = 0,30 m, curvatura_1m y
+              validez en [0, 1] = fracción de ventanas con línea x parecido del
+              ancho medido con el esperado. Con una sola línea, el centro se deduce
+              con el ancho esperado y la validez se reduce a la mitad.
+            * perfil_sim.json (nuevo): primer perfil con todas las secciones que
+              pide el enunciado (cámara, carril, guía, política, seguridad) y las
+              unidades en el sufijo de cada clave.
+  - Por qué OpenCV y no una red: líneas blancas sobre asfalto con geometría
+            conocida; en metros gracias a la cámara calibrada; determinista y
+            barato (1,8-2,5 ms por imagen); para el real basta con cambiar
+            cámara y umbrales en el perfil, sin reentrenar.
+            Las imágenes volteadas confirman el espejo: la señal de "30" se lee
+            bien tras voltear. El carril del seguidor está entre la discontinua
+            central (izquierda) y la continua de borde (derecha).
+  - Resultados (imágenes de s1 y s2): en recta detecta las dos líneas, con un
+            ancho de 0,263-0,283 m entre los centros de línea (la tabla del anexo
+            B daba 0,22 m de carril; aquí se mide entre centros y con la escala de
+            la cámara ajustada) -> ancho_esperado_m = 0,26 en el perfil. Cuando el
+            cuerpo blanco del guía queda en la zona de búsqueda, se toma por una
+            línea, pero el control de ancho deja la validez en 0 (03797.png).
+            -> En ejecución se quitará la caja del detector propio antes de
+            buscar líneas.
