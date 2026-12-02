@@ -623,3 +623,27 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             * Un falso positivo: guía "visible" (confianza 0,57-0,65, tamaño 0,5)
               a 1,47 m con el seguidor girado. El dataset solo tiene imágenes
               siguiendo al guía: faltan negativos con el robot girado.
+
+
+-----------------------------------------------------------------
+[2026-12-02] 21. Control remoto del guía (profesorado) y captura continua en el real
+-----------------------------------------------------------------
+  - Qué:    * teleop_robobo.py: script del profesorado (publicado el 02/12), SIN
+              modificar. Mueve el guía real desde el navegador (robobopy,
+              moveWheels -100..100; se para a los 0,5 s sin órdenes). Mientras
+              terminan el guía con PID, el guía real es teleoperado (C4).
+            * p3_capturar_real.py, modo nuevo "continuo": guarda cada imagen nueva
+              de image_raw (hasta --hz, 5 por defecto) y todos los mensajes de
+              detected_object con su hora de recepción, hasta Enter o --duracion,
+              en p3_datos/real/<sesion>/continuo/<toma>/ + <toma>.csv. --w hace
+              girar al seguidor sobre sí mismo para sacar al guía de la imagen.
+            * README: procedimiento del laboratorio (guía teleoperado + capturas).
+  - Por qué: * Con el guía teleoperado no hace falta colocarlo y teclear cada
+              posición: se graba mientras se mueve (distancias, curvas, paradas).
+            * Las tomas sin guía (girando) dan los negativos que le faltan al
+              detector propio (falso positivo de CAMBIOS 20).
+            * El guía teleoperado se mueve de forma menos regular que el
+              simulado: refuerza aleatorizar el guía al entrenar (reality gap
+              del comportamiento del guía, no solo de la percepción).
+  - Efecto: probado contra el simulador (8 s girando: 29 imágenes, 3,5/s; y
+            parada con Enter). En el real queda por probar mañana.

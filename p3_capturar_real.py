@@ -1,6 +1,6 @@
 """P3 - Captura de datos en el Robobo REAL (laboratorio), sin simulador.
 
-Tres modos, todos interactivos (se colocan los robots a mano con cinta métrica
+Cuatro modos, todos interactivos (se colocan los robots a mano con cinta métrica
 y se teclea la medida). Todo se guarda en p3_datos/real/<sesion>/ para usarlo
 luego (afinar el detector propio, calibrar el carril y los motores, y comparar
 con la simulación con las mismas medidas: enunciado 3.3).
@@ -17,6 +17,14 @@ con la simulación con las mismas medidas: enunciado 3.3).
            pide la distancia recorrida (cm) o el ángulo girado (grados) medidos
            a mano. Registra también las velocidades de rueda que publica el
            robot. Sale el escalado real de v y w (reality gap de motores).
+  continuo Captura sin parar mientras el GUÍA se mueve con el control remoto del
+           profesorado (teleop_robobo.py, otro portátil o móvil): guarda cada
+           imagen nueva a --hz y todos los mensajes de detected_object, hasta
+           pulsar Enter o agotar --duracion. Cada toma lleva un nombre (p. ej.
+           guia_alejandose, curva, sin_guia). Con --w el seguidor gira sobre sí
+           mismo a esa velocidad (rad/s pedidos) para sacar al guía por los
+           lados de la imagen y conseguir imágenes SIN guía (negativos que le
+           faltan al detector propio, CAMBIOS 20).
 
 USO (puente con el robot real, SIN el módulo sim):
     ros2 run robobo_ros2 robobo_container --ros-args -p ip:=<IP_DEL_MOVIL> \\
@@ -24,6 +32,8 @@ USO (puente con el robot real, SIN el módulo sim):
     python3 p3_capturar_real.py guia --sesion lab0312
     python3 p3_capturar_real.py carril --sesion lab0312
     python3 p3_capturar_real.py motores --sesion lab0312
+    python3 p3_capturar_real.py continuo --sesion lab0312 --toma guia_c4
+    python3 p3_capturar_real.py continuo --sesion lab0312 --toma sin_guia --w 0.3 --duracion 20
 
 La iluminación del aula debe ser la misma en todas las capturas (se anota).
 """
@@ -32,6 +42,8 @@ import argparse
 import csv
 import json
 import os
+import select
+import sys
 import time
 from datetime import datetime
 
@@ -213,10 +225,56 @@ def modo_motores(robot, carpeta, args):
             print(f'  escala real/pedida = {esc:.2f}')
 
 
+def modo_continuo(robot, carpeta, args):
+    """Captura continua de imágenes y detected_object hasta Enter o --duracion."""
+    toma = args.toma or datetime.now().strftime('toma_%H%M%S')
+    sub = os.path.join(carpeta, 'continuo', toma)
+    os.makedirs(sub, exist_ok=True)
+    ruta_csv = os.path.join(carpeta, 'continuo', f'{toma}.csv')
+    print(f'Capturando "{toma}" a {args.hz:.0f} Hz'
+          + (f', girando a {args.w:+.2f} rad/s pedidos' if args.w else '')
+          + (f', {args.duracion:.0f} s' if args.duracion else '') + '. Enter para terminar.')
+    n_img, n_det0, t0 = 0, len(robot.det), time.time()
+    t_ult = t0 - 1.0 / args.hz          # solo imágenes recibidas después de empezar
+    with open(ruta_csv, 'w', newline='') as fh:
+        w = csv.writer(fh)
+        w.writerow(['t_recepcion_s', 't_rel_s', 'tipo', 'fichero', 'w_cmd', 'timestamp', 'label',
+                    'confidence', 'x', 'y', 'width', 'height'])
+        try:
+            while not (args.duracion and time.time() - t0 > args.duracion):
+                if select.select([sys.stdin], [], [], 0)[0]:     # Enter: terminar
+                    sys.stdin.readline()
+                    break
+                if args.w:
+                    robot.velocidad(0.0, args.w)          # cmd_vel se para a los 0,5 s sin órdenes
+                robot.girar(0.02)
+                if robot.img is not None and robot.img[0] - t_ult >= 1.0 / args.hz:
+                    t_ult, m = robot.img
+                    img = np.frombuffer(m.data, np.uint8).reshape(m.height, m.width, 3)
+                    f = os.path.join(sub, f'{n_img:05d}.png')
+                    cv2.imwrite(f, img)
+                    w.writerow([round(t_ult, 3), round(t_ult - t0, 3), 'imagen', f, args.w,
+                                '', '', '', '', '', '', ''])
+                    n_img += 1
+                    if n_img % 25 == 0:
+                        print(f'  {n_img} imágenes, {len(robot.det) - n_det0} mensajes '
+                              f'detected_object, {time.time() - t0:.0f} s')
+        finally:
+            robot.parar()
+            dets = robot.det[n_det0:]
+            for t, m in dets:
+                w.writerow([round(t, 3), round(t - t0, 3), 'detected_object', '', '', m.timestamp,
+                            m.label, m.confidence, m.x, m.y, m.width, m.height])
+    dur = time.time() - t0
+    print(f'{n_img} imágenes en {dur:.0f} s ({n_img / max(dur, 1e-9):.1f}/s); '
+          f'{len({m.timestamp for _, m in dets})} detecciones distintas de detected_object.\n'
+          f'Datos: {sub}/ y {ruta_csv}')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('modo', choices=['guia', 'carril', 'motores'])
+    ap.add_argument('modo', choices=['guia', 'carril', 'motores', 'continuo'])
     ap.add_argument('--sesion', default=datetime.now().strftime('%Y%m%d'))
     ap.add_argument('--tilt', type=float, default=105.0, help='grados (el mismo que en sim)')
     ap.add_argument('--imagenes', type=int, default=10, help='imágenes por posición')
@@ -224,6 +282,11 @@ def main():
     ap.add_argument('--escucha', type=float, default=5.0,
                     help='s mínimos escuchando detected_object por posición')
     ap.add_argument('--iluminacion', default='', help='nota sobre la luz del aula')
+    ap.add_argument('--toma', default=None, help='continuo: nombre de la toma')
+    ap.add_argument('--hz', type=float, default=5.0, help='continuo: imágenes por segundo máx.')
+    ap.add_argument('--duracion', type=float, default=0.0, help='continuo: s (0 = hasta Enter)')
+    ap.add_argument('--w', type=float, default=0.0,
+                    help='continuo: giro del seguidor sobre sí mismo (rad/s pedidos; 0 = quieto)')
     args = ap.parse_args()
 
     carpeta = os.path.join('p3_datos', 'real', args.sesion)
@@ -239,6 +302,8 @@ def main():
         if args.modo == 'guia':
             capturar_posiciones(robot, carpeta, args, ['distancia_m', 'lateral_cm'],
                                 lambda d, l: f'd{d:.2f}_l{l:+.0f}')
+        elif args.modo == 'continuo':
+            modo_continuo(robot, carpeta, args)
         elif args.modo == 'carril':
             capturar_posiciones(robot, carpeta, args, ['lateral_cm', 'angulo_grados'],
                                 lambda l, a: f'l{l:+.0f}_a{a:+.0f}')

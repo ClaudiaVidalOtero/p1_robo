@@ -110,6 +110,30 @@ python3 p3_calibrar_guia.py --etiqueta sim                  # 0,50 ... 1,00 m, 8
 python3 p3_calibrar_guia.py --objetivos 0.25 0.35 0.5 --fase 10
 ```
 
+## Laboratorio: captura en el robot real con el guía teleoperado
+
+El guía real se mueve con el control remoto del profesorado (`teleop_robobo.py`,
+sin modificar; usa robobopy, no ROS, así que no interfiere con el puente del
+seguidor). Todo en la misma wifi.
+
+1. **Guía** (otro portátil o el mismo, FUERA del contenedor):
+   `pip install robobopy robobopy-videostream opencv-python numpy` y
+   `python teleop_robobo.py --ip <IP del GUÍA> --sin-video` (sin vídeo deja la wifi a la
+   cámara del seguidor). Abrir `http://localhost:8000` o, desde el móvil,
+   `http://<IP del portátil>:8000`; `/joystick` para marcha atrás y giro en el sitio.
+2. **Seguidor**: puente con la IP del SEGUIDOR y sin `sim` (paso 3), y en otra shell:
+
+```bash
+python3 p3_capturar_real.py continuo --sesion lab0312 --toma guia_c4          # Enter para terminar
+python3 p3_capturar_real.py continuo --sesion lab0312 --toma sin_guia --w 0.3 --duracion 20
+python3 p3_capturar_real.py guia    --sesion lab0312     # distancias medidas con cinta
+python3 p3_capturar_real.py carril  --sesion lab0312
+python3 p3_capturar_real.py motores --sesion lab0312
+```
+
+Todo queda en `p3_datos/real/<sesion>/`. Anotar la iluminación (`--iluminacion`) y medir
+a mano la altura de la cámara del seguidor.
+
 ## Reproducción
 
 Pendiente (se añadirá con el código del entorno, el entrenamiento y la evaluación).
