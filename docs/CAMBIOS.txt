@@ -568,3 +568,58 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
   - Por qué: los .npz se regeneran a partir de las imágenes y los CSV con
             p3_etiquetar.py dataset; los CSV son el registro de la captura.
   - Efecto: ninguno sobre el código.
+
+
+-----------------------------------------------------------------
+[2026-12-02] 20. Entorno Gymnasium de la P3 (p3_entorno.py) y perfil_sim.json ampliado
+-----------------------------------------------------------------
+  - Qué:    * p3_entorno.py (nuevo), clase RoboboP3Env. Mismo código en sim y en
+              real; todo lo ajustable sale del perfil.
+              - Percepción por paso sobre UNA imagen de image_raw: guía con el
+                detector propio (en sim, borrando antes la pelota) o, como
+                variante, con detected_object (guia.fuente); carril con
+                DetectorCarril con la caja del guía tapada.
+              - Observación de 11 componentes normalizadas: guía (visible, posx,
+                tamaño, último posx, tiempo sin verlo), carril (desplazamiento,
+                ángulo, curvatura, validez; las tres primeras a 0 si la validez
+                < validez_carril_min) y acción anterior.
+              - Acción continua: v en [0, v_max] y w en [-w_max, w_max] REALES; se
+                publica dividida por la escala medida de los motores.
+              - Parada operativa: sin carril válido > 1 s o sin guía > 1,5 s ->
+                v = 0 (giro permitido para reencontrar al guía).
+              - step(): publica, espera el periodo (0,2 s), reenvía la orden y usa
+                una imagen RECIBIDA >= 0,1 s después de publicar y nunca más vieja
+                que antiguedad_max_imagen_s (observación posterior a la acción).
+              - Recompensa y fin SOLO en sim, con verdad del terreno por ROS:
+                separación entre centros (banda 0,30-0,60 m) y distancia al
+                RASTRO del guía (sus posiciones pasadas = centro de su carril);
+                colisión < 0,20 m, fuera de calzada |e| > 0,25 m, perdido > 1,5 m.
+                En real: recompensa 0 y sin terminación automática.
+              - Registro CSV por paso con todo lo que pide el enunciado (tiempos,
+                validez del carril, detección del guía, observación, cmd_vel,
+                configuración, parada operativa) y, en sim, poses, d, e, en_carril
+                y desenlace con los mismos nombres de columna que la P2 (para
+                calcular las paradas de C4 con su código).
+            * perfil_sim.json: secciones episodio, sim (multiplicador x1, físicas
+              simplificadas) y recompensa; espera_min_accion_s, escala de
+              curvatura, fuente del guía, borrar_pelota, límites de v (0,30 m/s)
+              y opciones de la parada operativa.
+  - Por qué: * La recompensa usa la verdad del terreno (la P1 la sacaba de los
+              blobs) porque la P3 permite la información privilegiada en
+              simulación y así mide de verdad la separación y el carril; la
+              observación sigue siendo solo de sensores.
+            * El rastro del guía da el centro del carril sin mapa de la ciudad.
+  - Resultados (prueba con acciones aleatorias en sim, C4):
+            * Funciona de principio a fin: reinicio, espera a la primera
+              detección, percepción, recompensa, parada operativa y desenlaces
+              (completado, fuera_calzada).
+            * Periodo de paso mediano 213 ms; edad de la imagen 15-90 ms, con
+              picos de percepción de 130-180 ms. Fuera de ROS la percepción
+              tarda ~35 ms (borrar pelota 5-27 ms según su tamaño, CNN ~4 ms,
+              carril 1,4 ms): los picos parecen CPU compartida con el simulador.
+            * El giro se refleja en posx al paso siguiente y con el signo
+              coherente (w < 0 -> guía a la izquierda), lo que confirma la
+              observación posterior a la acción y la corrección de espejo.
+            * Un falso positivo: guía "visible" (confianza 0,57-0,65, tamaño 0,5)
+              a 1,47 m con el seguidor girado. El dataset solo tiene imágenes
+              siguiendo al guía: faltan negativos con el robot girado.
