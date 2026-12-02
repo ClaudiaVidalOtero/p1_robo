@@ -19,7 +19,9 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
 - perfil_sim.json creado. Falta perfil_real.json.
 - Entorno Gymnasium p3_entorno.py hecho y probado en sim con acciones aleatorias (CAMBIOS 20):
   periodo ~0,21 s, recompensa con verdad del terreno, parada operativa, registro por paso.
-- AÚN NO HAY: política SAC (p3_entrenar.py), evaluador C4, nada en real.
+- p3_entrenar.py hecho (CAMBIOS 22): aleatorio / entrenar / probar; prueba de humo OK (0,30 s/paso).
+- Captura continua en real con el guía teleoperado (teleop_robobo.py del profesorado, CAMBIOS 21).
+- AÚN NO HAY: línea base aleatoria, entrenamiento largo, evaluador C4, nada en real.
 - Datos: capturas s1 (3856 img) y s2 (821 válidas) en p3_datos/sim; los .npz se regeneran con
   p3_etiquetar.py dataset (no se versionan).
 
@@ -30,7 +32,7 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
    0,57); criterio de mejor época con la localización; evaluarlo en imágenes reales (sin
    reentrenar) y afinarlo con ellas.
 3. Carril: calibrarlo en real (la caja del guía ya se tapa en p3_entorno.py).
-4. p3_entrenar.py (SAC sobre RoboboP3Env, C4) + medir s/paso; evaluador C4 en sim
+4. Lanzar línea base (aleatorio, 8 ep.) y SAC 30000 pasos en C4 (~2,5 h); evaluador C4 en sim
    (reutilizar paradas de P2/p2_graficas.py) -> perfil_real.json -> real.
 5. Detector: añadir negativos (seguidor girado, guía fuera de imagen): falso positivo a 1,47 m.
 
