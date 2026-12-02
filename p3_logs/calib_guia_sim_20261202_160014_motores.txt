@@ -1,0 +1,2 @@
+escala_v 0.5702
+escala_w 1.9346

@@ -361,3 +361,33 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
               px por grado), como el POSX_SIGNO = -1 de la P1.
   - Efecto: con detected_object la política estaría casi ciega en la banda
             objetivo y con 1-2 s de retraso. Decisión propuesta en ESTADO_P3.
+
+
+-----------------------------------------------------------------
+[2026-12-02] 13. Calibración completa siguiendo al guía (con cámara): detected_object solo es fiable a >= 0,9 m
+-----------------------------------------------------------------
+  - Qué:    p3_calibrar_guia.py --etiqueta sim --objetivos 0.25 0.35 0.5 0.65
+            0.8 1.0 1.2 --fase 10, con el puente con object_recognition + camera
+            + sim y tilt 105. Datos: p3_logs/calib_guia_sim_20261202_160014.*
+  - Resultados:
+            * Detecciones por segundo según la distancia real (tramos de 0,1 m):
+              0,2 m: 2,4 | 0,3: 0,8 | 0,4: 2,3 | 0,5: 0,6 | 0,6: 1,9 | 0,7: 0,5 |
+              0,8: 1,1 | 0,9: 5,2 | 1,0: 4,5 | 1,1: 5,0. Solo desde unos 0,9 m es
+              estable (~5/s, el máximo del puente). En la fase de 0,50 m (guía
+              centrado y en recta, ángulo ~0) hubo 0 detecciones en 10 s.
+            * Cajas erráticas por debajo de 0,9 m (w de 26 a 480 px a 0,2-0,3 m; h
+              de 1 a 190). A 0,9-1,0 m son estables, pero muy planas (w ~75, h ~8):
+              no envuelven todo el robot.
+            * Ajustes globales peores que en la prueba corta: width ~ 71,7/d (error
+              0,11 m), latencia estimada 2,0 s con correlación débil (-0,34).
+            * Motores: v x0,57 (antes x2,00) y w x1,93. La v no es fiable en esta
+              pasada (probablemente el seguidor tocó algo en la prueba de 2 s); hay
+              que medir los motores aparte y repetir varias veces.
+  - Conclusión y DECISIÓN: con detected_object la política estaría casi ciega
+            justo donde tiene que trabajar (< 0,9 m) y, en las curvas de la
+            RoboboCity, con el guía a 0,9-1 m se pierde a menudo de la imagen. Se
+            decide hacer un DETECTOR PROPIO DEL GUÍA sobre image_raw (CNN
+            ligera), que el enunciado valora (2.2), con detected_object como
+            referencia comparada (variante de la memoria). Además, así se puede
+            entrenar SIN la pelota (borrándola de las imágenes de sim), que es lo
+            que exige la P3.
