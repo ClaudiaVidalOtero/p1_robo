@@ -1,0 +1,1662 @@
+Using cpu device
+Wrapping the env in a DummyVecEnv.
+
+Entrenando SAC 30000 pasos (sac_s0); copias cada 2500 pasos en p3_checkpoints/sac_s0/. Ctrl-C guarda y sale.
+
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 113      |
+|    ep_rew_mean     | -109     |
+| time/              |          |
+|    episodes        | 5        |
+|    fps             | 3        |
+|    time_elapsed    | 156      |
+|    total_timesteps | 567      |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 81.8     |
+|    ep_rew_mean     | -84      |
+| time/              |          |
+|    episodes        | 10       |
+|    fps             | 3        |
+|    time_elapsed    | 245      |
+|    total_timesteps | 818      |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 91.1     |
+|    ep_rew_mean     | -81.7    |
+| time/              |          |
+|    episodes        | 15       |
+|    fps             | 3        |
+|    time_elapsed    | 404      |
+|    total_timesteps | 1367     |
+| train/             |          |
+|    actor_loss      | -1.87    |
+|    critic_loss     | 3.93     |
+|    ent_coef        | 0.896    |
+|    ent_coef_loss   | -0.365   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 366      |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 81.2     |
+|    ep_rew_mean     | -79.8    |
+| time/              |          |
+|    episodes        | 20       |
+|    fps             | 2        |
+|    time_elapsed    | 595      |
+|    total_timesteps | 1625     |
+| train/             |          |
+|    actor_loss      | -1.73    |
+|    critic_loss     | 1.85     |
+|    ent_coef        | 0.83     |
+|    ent_coef_loss   | -0.62    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 624      |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 79.9     |
+|    ep_rew_mean     | -69.7    |
+| time/              |          |
+|    episodes        | 25       |
+|    fps             | 2        |
+|    time_elapsed    | 718      |
+|    total_timesteps | 1998     |
+| train/             |          |
+|    actor_loss      | -2.38    |
+|    critic_loss     | 2.34     |
+|    ent_coef        | 0.744    |
+|    ent_coef_loss   | -0.953   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 997      |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 82.7     |
+|    ep_rew_mean     | -65.9    |
+| time/              |          |
+|    episodes        | 30       |
+|    fps             | 2        |
+|    time_elapsed    | 865      |
+|    total_timesteps | 2481     |
+| train/             |          |
+|    actor_loss      | -2.65    |
+|    critic_loss     | 4.55     |
+|    ent_coef        | 0.647    |
+|    ent_coef_loss   | -1.32    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 1480     |
+---------------------------------
+### closed connection [1000] None ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 85.9     |
+|    ep_rew_mean     | -58.8    |
+| time/              |          |
+|    episodes        | 35       |
+|    fps             | 2        |
+|    time_elapsed    | 1026     |
+|    total_timesteps | 3006     |
+| train/             |          |
+|    actor_loss      | -3.77    |
+|    critic_loss     | 4.97     |
+|    ent_coef        | 0.559    |
+|    ent_coef_loss   | -1.67    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 2005     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 90       |
+|    ep_rew_mean     | -55.2    |
+| time/              |          |
+|    episodes        | 40       |
+|    fps             | 2        |
+|    time_elapsed    | 1203     |
+|    total_timesteps | 3598     |
+| train/             |          |
+|    actor_loss      | -3.55    |
+|    critic_loss     | 5.72     |
+|    ent_coef        | 0.476    |
+|    ent_coef_loss   | -1.95    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 2597     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 93.5     |
+|    ep_rew_mean     | -52.3    |
+| time/              |          |
+|    episodes        | 45       |
+|    fps             | 3        |
+|    time_elapsed    | 1388     |
+|    total_timesteps | 4209     |
+| train/             |          |
+|    actor_loss      | -3.79    |
+|    critic_loss     | 7.4      |
+|    ent_coef        | 0.408    |
+|    ent_coef_loss   | -1.85    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 3208     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 94.3     |
+|    ep_rew_mean     | -46.8    |
+| time/              |          |
+|    episodes        | 50       |
+|    fps             | 3        |
+|    time_elapsed    | 1542     |
+|    total_timesteps | 4715     |
+| train/             |          |
+|    actor_loss      | -4.79    |
+|    critic_loss     | 7.29     |
+|    ent_coef        | 0.36     |
+|    ent_coef_loss   | -1.92    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 3714     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 97       |
+|    ep_rew_mean     | -44.6    |
+| time/              |          |
+|    episodes        | 55       |
+|    fps             | 3        |
+|    time_elapsed    | 1722     |
+|    total_timesteps | 5336     |
+| train/             |          |
+|    actor_loss      | -4.38    |
+|    critic_loss     | 10.5     |
+|    ent_coef        | 0.307    |
+|    ent_coef_loss   | -2.23    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 4335     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection [1000] None ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 99.2     |
+|    ep_rew_mean     | -40.4    |
+| time/              |          |
+|    episodes        | 60       |
+|    fps             | 3        |
+|    time_elapsed    | 1906     |
+|    total_timesteps | 5949     |
+| train/             |          |
+|    actor_loss      | -6.05    |
+|    critic_loss     | 10.6     |
+|    ent_coef        | 0.263    |
+|    ent_coef_loss   | -2.16    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 4948     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 100      |
+|    ep_rew_mean     | -37.2    |
+| time/              |          |
+|    episodes        | 65       |
+|    fps             | 3        |
+|    time_elapsed    | 2078     |
+|    total_timesteps | 6509     |
+| train/             |          |
+|    actor_loss      | -6.21    |
+|    critic_loss     | 10.5     |
+|    ent_coef        | 0.228    |
+|    ent_coef_loss   | -2.3     |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 5508     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 107      |
+|    ep_rew_mean     | -33.7    |
+| time/              |          |
+|    episodes        | 70       |
+|    fps             | 3        |
+|    time_elapsed    | 2342     |
+|    total_timesteps | 7464     |
+| train/             |          |
+|    actor_loss      | -7.85    |
+|    critic_loss     | 6.95     |
+|    ent_coef        | 0.18     |
+|    ent_coef_loss   | -2.12    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 6463     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 108      |
+|    ep_rew_mean     | -30.5    |
+| time/              |          |
+|    episodes        | 75       |
+|    fps             | 3        |
+|    time_elapsed    | 2529     |
+|    total_timesteps | 8113     |
+| train/             |          |
+|    actor_loss      | -7.67    |
+|    critic_loss     | 16.8     |
+|    ent_coef        | 0.155    |
+|    ent_coef_loss   | -2.4     |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 7112     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 111      |
+|    ep_rew_mean     | -29.2    |
+| time/              |          |
+|    episodes        | 80       |
+|    fps             | 3        |
+|    time_elapsed    | 2758     |
+|    total_timesteps | 8919     |
+| train/             |          |
+|    actor_loss      | -7.24    |
+|    critic_loss     | 14.2     |
+|    ent_coef        | 0.129    |
+|    ent_coef_loss   | -2.02    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 7918     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 114      |
+|    ep_rew_mean     | -25.7    |
+| time/              |          |
+|    episodes        | 85       |
+|    fps             | 3        |
+|    time_elapsed    | 2974     |
+|    total_timesteps | 9656     |
+| train/             |          |
+|    actor_loss      | -8.57    |
+|    critic_loss     | 8.65     |
+|    ent_coef        | 0.112    |
+|    ent_coef_loss   | -1.63    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 8655     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 115      |
+|    ep_rew_mean     | -22.9    |
+| time/              |          |
+|    episodes        | 90       |
+|    fps             | 3        |
+|    time_elapsed    | 3171     |
+|    total_timesteps | 10331    |
+| train/             |          |
+|    actor_loss      | -11.3    |
+|    critic_loss     | 13.7     |
+|    ent_coef        | 0.0989   |
+|    ent_coef_loss   | -1.08    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 9330     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 117      |
+|    ep_rew_mean     | -20.5    |
+| time/              |          |
+|    episodes        | 95       |
+|    fps             | 3        |
+|    time_elapsed    | 3378     |
+|    total_timesteps | 11069    |
+| train/             |          |
+|    actor_loss      | -11.2    |
+|    critic_loss     | 12.1     |
+|    ent_coef        | 0.0884   |
+|    ent_coef_loss   | -0.356   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 10068    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection [1000] None ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 117      |
+|    ep_rew_mean     | -19.1    |
+| time/              |          |
+|    episodes        | 100      |
+|    fps             | 3        |
+|    time_elapsed    | 3575     |
+|    total_timesteps | 11737    |
+| train/             |          |
+|    actor_loss      | -9.6     |
+|    critic_loss     | 12.6     |
+|    ent_coef        | 0.0812   |
+|    ent_coef_loss   | -0.489   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 10736    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 117      |
+|    ep_rew_mean     | -12.3    |
+| time/              |          |
+|    episodes        | 105      |
+|    fps             | 3        |
+|    time_elapsed    | 3745     |
+|    total_timesteps | 12290    |
+| train/             |          |
+|    actor_loss      | -10.3    |
+|    critic_loss     | 14.5     |
+|    ent_coef        | 0.0785   |
+|    ent_coef_loss   | 0.178    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 11289    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 121      |
+|    ep_rew_mean     | -8.97    |
+| time/              |          |
+|    episodes        | 110      |
+|    fps             | 3        |
+|    time_elapsed    | 3938     |
+|    total_timesteps | 12937    |
+| train/             |          |
+|    actor_loss      | -11      |
+|    critic_loss     | 12.4     |
+|    ent_coef        | 0.0786   |
+|    ent_coef_loss   | 0.408    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 11936    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 122      |
+|    ep_rew_mean     | -6.09    |
+| time/              |          |
+|    episodes        | 115      |
+|    fps             | 3        |
+|    time_elapsed    | 4124     |
+|    total_timesteps | 13590    |
+| train/             |          |
+|    actor_loss      | -12.3    |
+|    critic_loss     | 15.5     |
+|    ent_coef        | 0.0793   |
+|    ent_coef_loss   | 0.00475  |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 12589    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection [1000] None ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 126      |
+|    ep_rew_mean     | -3.46    |
+| time/              |          |
+|    episodes        | 120      |
+|    fps             | 3        |
+|    time_elapsed    | 4323     |
+|    total_timesteps | 14272    |
+| train/             |          |
+|    actor_loss      | -13.2    |
+|    critic_loss     | 15       |
+|    ent_coef        | 0.0807   |
+|    ent_coef_loss   | 0.252    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 13271    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 130      |
+|    ep_rew_mean     | -3.08    |
+| time/              |          |
+|    episodes        | 125      |
+|    fps             | 3        |
+|    time_elapsed    | 4534     |
+|    total_timesteps | 15002    |
+| train/             |          |
+|    actor_loss      | -14.3    |
+|    critic_loss     | 15.8     |
+|    ent_coef        | 0.0823   |
+|    ent_coef_loss   | -0.223   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 14001    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 131      |
+|    ep_rew_mean     | 0.827    |
+| time/              |          |
+|    episodes        | 130      |
+|    fps             | 3        |
+|    time_elapsed    | 4718     |
+|    total_timesteps | 15608    |
+| train/             |          |
+|    actor_loss      | -15.2    |
+|    critic_loss     | 28.9     |
+|    ent_coef        | 0.0817   |
+|    ent_coef_loss   | 0.221    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 14607    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 135      |
+|    ep_rew_mean     | 3.67     |
+| time/              |          |
+|    episodes        | 135      |
+|    fps             | 3        |
+|    time_elapsed    | 4970     |
+|    total_timesteps | 16536    |
+| train/             |          |
+|    actor_loss      | -15.4    |
+|    critic_loss     | 12.3     |
+|    ent_coef        | 0.0869   |
+|    ent_coef_loss   | -0.18    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 15535    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 138      |
+|    ep_rew_mean     | 6.31     |
+| time/              |          |
+|    episodes        | 140      |
+|    fps             | 3        |
+|    time_elapsed    | 5222     |
+|    total_timesteps | 17443    |
+| train/             |          |
+|    actor_loss      | -13.6    |
+|    critic_loss     | 12.8     |
+|    ent_coef        | 0.0899   |
+|    ent_coef_loss   | 0.39     |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 16442    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection [1000] None ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 140      |
+|    ep_rew_mean     | 9.24     |
+| time/              |          |
+|    episodes        | 145      |
+|    fps             | 3        |
+|    time_elapsed    | 5436     |
+|    total_timesteps | 18170    |
+| train/             |          |
+|    actor_loss      | -14.9    |
+|    critic_loss     | 14.3     |
+|    ent_coef        | 0.0931   |
+|    ent_coef_loss   | 0.0935   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 17169    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 140      |
+|    ep_rew_mean     | 9.68     |
+| time/              |          |
+|    episodes        | 150      |
+|    fps             | 3        |
+|    time_elapsed    | 5617     |
+|    total_timesteps | 18759    |
+| train/             |          |
+|    actor_loss      | -15      |
+|    critic_loss     | 17       |
+|    ent_coef        | 0.0933   |
+|    ent_coef_loss   | -0.17    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 17758    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 141      |
+|    ep_rew_mean     | 11.2     |
+| time/              |          |
+|    episodes        | 155      |
+|    fps             | 3        |
+|    time_elapsed    | 5821     |
+|    total_timesteps | 19483    |
+| train/             |          |
+|    actor_loss      | -13.8    |
+|    critic_loss     | 16.6     |
+|    ent_coef        | 0.0932   |
+|    ent_coef_loss   | 0.354    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 18482    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 141      |
+|    ep_rew_mean     | 13.2     |
+| time/              |          |
+|    episodes        | 160      |
+|    fps             | 3        |
+|    time_elapsed    | 5996     |
+|    total_timesteps | 20056    |
+| train/             |          |
+|    actor_loss      | -14.8    |
+|    critic_loss     | 25.5     |
+|    ent_coef        | 0.0943   |
+|    ent_coef_loss   | 0.245    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 19055    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection [1000] None ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 141      |
+|    ep_rew_mean     | 14.5     |
+| time/              |          |
+|    episodes        | 165      |
+|    fps             | 3        |
+|    time_elapsed    | 6179     |
+|    total_timesteps | 20657    |
+| train/             |          |
+|    actor_loss      | -15.6    |
+|    critic_loss     | 20.2     |
+|    ent_coef        | 0.0959   |
+|    ent_coef_loss   | 0.0268   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 19656    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 137      |
+|    ep_rew_mean     | 16       |
+| time/              |          |
+|    episodes        | 170      |
+|    fps             | 3        |
+|    time_elapsed    | 6337     |
+|    total_timesteps | 21158    |
+| train/             |          |
+|    actor_loss      | -12      |
+|    critic_loss     | 23.3     |
+|    ent_coef        | 0.0966   |
+|    ent_coef_loss   | 0.134    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 20157    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 137      |
+|    ep_rew_mean     | 16.9     |
+| time/              |          |
+|    episodes        | 175      |
+|    fps             | 3        |
+|    time_elapsed    | 6530     |
+|    total_timesteps | 21806    |
+| train/             |          |
+|    actor_loss      | -15.1    |
+|    critic_loss     | 16.6     |
+|    ent_coef        | 0.0968   |
+|    ent_coef_loss   | 0.668    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 20805    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 136      |
+|    ep_rew_mean     | 19.2     |
+| time/              |          |
+|    episodes        | 180      |
+|    fps             | 3        |
+|    time_elapsed    | 6738     |
+|    total_timesteps | 22545    |
+| train/             |          |
+|    actor_loss      | -13      |
+|    critic_loss     | 20.3     |
+|    ent_coef        | 0.099    |
+|    ent_coef_loss   | 0.0129   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 21544    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 136      |
+|    ep_rew_mean     | 19.6     |
+| time/              |          |
+|    episodes        | 185      |
+|    fps             | 3        |
+|    time_elapsed    | 6939     |
+|    total_timesteps | 23214    |
+| train/             |          |
+|    actor_loss      | -13      |
+|    critic_loss     | 25       |
+|    ent_coef        | 0.0984   |
+|    ent_coef_loss   | -0.237   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 22213    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 137      |
+|    ep_rew_mean     | 19.8     |
+| time/              |          |
+|    episodes        | 190      |
+|    fps             | 3        |
+|    time_elapsed    | 7167     |
+|    total_timesteps | 23998    |
+| train/             |          |
+|    actor_loss      | -13.6    |
+|    critic_loss     | 18.6     |
+|    ent_coef        | 0.0983   |
+|    ent_coef_loss   | 0.531    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 22997    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 136      |
+|    ep_rew_mean     | 17.7     |
+| time/              |          |
+|    episodes        | 195      |
+|    fps             | 3        |
+|    time_elapsed    | 7374     |
+|    total_timesteps | 24707    |
+| train/             |          |
+|    actor_loss      | -15.9    |
+|    critic_loss     | 19.1     |
+|    ent_coef        | 0.0993   |
+|    ent_coef_loss   | -0.219   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 23706    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 137      |
+|    ep_rew_mean     | 18.4     |
+| time/              |          |
+|    episodes        | 200      |
+|    fps             | 3        |
+|    time_elapsed    | 7577     |
+|    total_timesteps | 25424    |
+| train/             |          |
+|    actor_loss      | -14.2    |
+|    critic_loss     | 18.4     |
+|    ent_coef        | 0.1      |
+|    ent_coef_loss   | 0.452    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 24423    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 139      |
+|    ep_rew_mean     | 19.6     |
+| time/              |          |
+|    episodes        | 205      |
+|    fps             | 3        |
+|    time_elapsed    | 7805     |
+|    total_timesteps | 26218    |
+| train/             |          |
+|    actor_loss      | -12.9    |
+|    critic_loss     | 17       |
+|    ent_coef        | 0.104    |
+|    ent_coef_loss   | 0.523    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 25217    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 142      |
+|    ep_rew_mean     | 19.7     |
+| time/              |          |
+|    episodes        | 210      |
+|    fps             | 3        |
+|    time_elapsed    | 8065     |
+|    total_timesteps | 27134    |
+| train/             |          |
+|    actor_loss      | -13.1    |
+|    critic_loss     | 20.2     |
+|    ent_coef        | 0.109    |
+|    ent_coef_loss   | 0.153    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 26133    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 144      |
+|    ep_rew_mean     | 21.2     |
+| time/              |          |
+|    episodes        | 215      |
+|    fps             | 3        |
+|    time_elapsed    | 8298     |
+|    total_timesteps | 27977    |
+| train/             |          |
+|    actor_loss      | -12      |
+|    critic_loss     | 21.9     |
+|    ent_coef        | 0.111    |
+|    ent_coef_loss   | -0.0301  |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 26976    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 147      |
+|    ep_rew_mean     | 23.8     |
+| time/              |          |
+|    episodes        | 220      |
+|    fps             | 3        |
+|    time_elapsed    | 8576     |
+|    total_timesteps | 28976    |
+| train/             |          |
+|    actor_loss      | -13.3    |
+|    critic_loss     | 21.2     |
+|    ent_coef        | 0.112    |
+|    ent_coef_loss   | -0.291   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 27975    |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 149      |
+|    ep_rew_mean     | 26       |
+| time/              |          |
+|    episodes        | 225      |
+|    fps             | 3        |
+|    time_elapsed    | 8838     |
+|    total_timesteps | 29899    |
+| train/             |          |
+|    actor_loss      | -9.88    |
+|    critic_loss     | 38       |
+|    ent_coef        | 0.113    |
+|    ent_coef_loss   | 0.0758   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 28898    |
+---------------------------------
+
+Modelo: p3_modelos/politica_sac_s0.zip  (147.7 min, 0.295 s por paso con reinicios y actualizaciones)

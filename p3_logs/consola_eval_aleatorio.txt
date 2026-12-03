@@ -1,0 +1,39 @@
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+C4 recorrido 1/5
+  -> perdido  (d 1.51 m)
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+C4 recorrido 2/5
+  -> fuera_calzada  (d 1.04 m)
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+C4 recorrido 3/5
+  -> perdido  (d 1.50 m)
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+C4 recorrido 4/5
+  -> perdido  (d 1.52 m)
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+C4 recorrido 5/5
+  -> fuera_calzada  (d 0.49 m)
+registro: p3_logs/eval_aleatorio_C4.csv
+
+etiqueta              grupo   rec compl salidas/r  %fuera contac/r paradas sup/tot  sep m %banda %visto
+aleatorio             C4        5     0       0.8   25.86      0.0             0/2  0.814  27.46   61.2
+                             desenlaces {"perdido": 3, "fuera_calzada": 2}
+aleatorio             total     5     0       0.8   25.86      0.0             0/2  0.814  27.46   61.2
+                             desenlaces {"perdido": 3, "fuera_calzada": 2}
+-> p3_logs/eval_metricas_aleatorio_recorridos.csv
+-> p3_logs/eval_metricas_aleatorio_agregado.csv

@@ -1,0 +1,3 @@
+etiqueta,grupo,recorridos,completados,desenlaces,salidas_carril_por_recorrido,pct_fuera_carril,contactos_por_recorrido,paradas,paradas_superadas,paradas_fallidas,paradas_no_juzgables,sep_media_m,pct_en_banda,pct_guia_visible,validez_carril_media,pct_parada_operativa,periodo_medio_s
+sac_s0,C4,5,0,"{""perdido"": 5}",0.2,5.4,0.0,5,2,3,0,0.613,70.62,93.42,0.224,44.52,0.214
+sac_s0,total,5,0,"{""perdido"": 5}",0.2,5.4,0.0,5,2,3,0,0.613,70.62,93.42,0.224,44.52,0.214

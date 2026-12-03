@@ -312,7 +312,8 @@ def modo_ejecutar(args):
     pasos = int(round(args.duracion / perfil['politica']['periodo_control_s']))
     os.makedirs(RUTA_LOGS, exist_ok=True)
     for cfg in args.configs:
-        input(f'\nPon el guía en {cfg} (RoboboSim o guía real) y pulsa Enter... ')
+        if not args.sin_pausa:
+            input(f'\nPon el guía en {cfg} (RoboboSim o guía real) y pulsa Enter... ')
         ruta = os.path.join(RUTA_LOGS, f'eval_{etiqueta}_{cfg}.csv')
         env = RoboboP3Env(args.perfil, pasos_max=pasos, registro=ruta, config_guia=cfg,
                           verbose=args.detalle, terminaciones={'perdido', 'fuera_calzada'})
@@ -370,6 +371,8 @@ def main():
                     help='s por recorrido (se convierte en pasos de control)')
     ap.add_argument('--semilla', type=int, default=0)
     ap.add_argument('--detalle', action='store_true')
+    ap.add_argument('--sin-pausa', action='store_true',
+                    help='no esperar Enter antes de cada configuración (sim, guía ya en C4)')
     ap.add_argument('--etiquetas', nargs='*', help='metricas: etiquetas de eval_<etiqueta>_C*.csv')
     ap.add_argument('--csv', nargs='*', help='metricas: registros del entorno cualesquiera')
     args = ap.parse_args()

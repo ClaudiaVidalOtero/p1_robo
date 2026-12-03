@@ -1,0 +1,39 @@
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+C4 recorrido 1/5
+  -> perdido  (d 1.52 m)
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+C4 recorrido 2/5
+  -> perdido  (d 1.52 m)
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+C4 recorrido 3/5
+  -> perdido  (d 1.53 m)
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+C4 recorrido 4/5
+  -> perdido  (d 1.53 m)
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+C4 recorrido 5/5
+  -> perdido  (d 1.52 m)
+registro: p3_logs/eval_sac_s0_C4.csv
+
+etiqueta              grupo   rec compl salidas/r  %fuera contac/r paradas sup/tot  sep m %banda %visto
+sac_s0                C4        5     0       0.2     5.4      0.0             2/5  0.613  70.62  93.42
+                             desenlaces {"perdido": 5}
+sac_s0                total     5     0       0.2     5.4      0.0             2/5  0.613  70.62  93.42
+                             desenlaces {"perdido": 5}
+-> p3_logs/eval_metricas_sac_s0_recorridos.csv
+-> p3_logs/eval_metricas_sac_s0_agregado.csv

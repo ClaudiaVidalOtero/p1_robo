@@ -1,0 +1,12 @@
+
+etiqueta              grupo   rec compl salidas/r  %fuera contac/r paradas sup/tot  sep m %banda %visto
+aleatorio             C4        5     0       0.8   25.86      0.0             0/2  0.814  27.46   61.2
+                             desenlaces {"perdido": 3, "fuera_calzada": 2}
+aleatorio             total     5     0       0.8   25.86      0.0             0/2  0.814  27.46   61.2
+                             desenlaces {"perdido": 3, "fuera_calzada": 2}
+sac_s0                C4        5     0       0.2     5.4      0.0             2/5  0.613  70.62  93.42
+                             desenlaces {"perdido": 5}
+sac_s0                total     5     0       0.2     5.4      0.0             2/5  0.613  70.62  93.42
+                             desenlaces {"perdido": 5}
+-> p3_logs/eval_metricas_aleatorio_sac_s0_recorridos.csv
+-> p3_logs/eval_metricas_aleatorio_sac_s0_agregado.csv

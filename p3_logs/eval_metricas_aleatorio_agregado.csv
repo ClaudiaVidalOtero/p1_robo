@@ -1,0 +1,3 @@
+etiqueta,grupo,recorridos,completados,desenlaces,salidas_carril_por_recorrido,pct_fuera_carril,contactos_por_recorrido,paradas,paradas_superadas,paradas_fallidas,paradas_no_juzgables,sep_media_m,pct_en_banda,pct_guia_visible,validez_carril_media,pct_parada_operativa,periodo_medio_s
+aleatorio,C4,5,0,"{""perdido"": 3, ""fuera_calzada"": 2}",0.8,25.86,0.0,2,0,2,0,0.814,27.46,61.2,0.22,35.08,0.21
+aleatorio,total,5,0,"{""perdido"": 3, ""fuera_calzada"": 2}",0.8,25.86,0.0,2,0,2,0,0.814,27.46,61.2,0.22,35.08,0.21

@@ -1,0 +1,6 @@
+etiqueta,config,episodio,pasos,duracion_s,desenlace,periodo_medio_s,pct_guia_visible,validez_carril_media,pct_parada_operativa,fuente,completado,salidas_carril,pct_fuera_carril,contactos,sep_media_m,sep_min_m,pct_en_banda,paradas,paradas_superadas,paradas_fallidas,paradas_no_juzgables,detalle_paradas
+aleatorio,C4,1,82,16.7,perdido,0.194,53.7,0.198,45.1,verdad_terreno,0,1,25.6,0,0.62,0.23,35.4,0,0,0,0,[]
+aleatorio,C4,2,41,10.5,fuera_calzada,0.253,85.4,0.238,36.6,verdad_terreno,0,1,43.9,0,0.84,0.466,17.1,0,0,0,0,[]
+aleatorio,C4,3,120,23.6,perdido,0.195,68.3,0.212,40.8,verdad_terreno,0,0,0.0,0,0.9,0.414,14.2,1,0,1,0,"[{""inicio_s"": 20.4, ""fin_s"": 22.9, ""estado"": ""fallida"", ""contacto"": false, ""se_detiene"": true, ""reanuda"": true}]"
+aleatorio,C4,4,94,20.6,perdido,0.217,43.6,0.203,47.9,verdad_terreno,0,1,29.8,0,1.151,0.472,10.6,1,0,1,0,"[{""inicio_s"": 18.4, ""fin_s"": 20.1, ""estado"": ""fallida"", ""contacto"": false, ""se_detiene"": true, ""reanuda"": false}]"
+aleatorio,C4,5,20,4.0,fuera_calzada,0.191,55.0,0.247,5.0,verdad_terreno,0,1,30.0,0,0.561,0.412,60.0,0,0,0,0,[]

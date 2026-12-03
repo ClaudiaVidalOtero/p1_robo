@@ -12,9 +12,14 @@ Figuras (p3_graficas/):
                              se detecta, por distancia: detector propio frente a
                              detected_object (mismas imágenes de validación).
   detector_entrenamiento.png Pérdida y F1 de validación por época del detector.
+  aprendizaje_<etiqueta>.png Curva de aprendizaje de SAC (monitor de SB3): recompensa
+                             y duración por episodio frente a los pasos de step()
+                             (serie cruda tenue + media móvil) y fracción de
+                             episodios por desenlace; referencia: política aleatoria.
 
 USO:
     python3 p3_graficas.py --calib p3_logs/calib_guia_sim_20261202_160014.csv
+    python3 p3_graficas.py --aprendizaje sac_s0 --aleatorio p3_logs/pasos_aleatorio_s0.csv
 """
 
 import argparse
@@ -134,11 +139,80 @@ def detector_entrenamiento(filas, salida):
     plt.close(fig)
 
 
+COLOR_DESENLACE = {'completado': '#2a9d5c', 'colision': '#c03b3b',
+                   'fuera_calzada': AZUL, 'perdido': NARANJA}
+NOMBRE_DESENLACE = {'completado': 'completado (300 pasos)', 'colision': 'colisión',
+                    'fuera_calzada': 'fuera de la calzada', 'perdido': 'guía perdido'}
+
+
+def media_movil(x, v):
+    """Media de los últimos v valores (ventana creciente al principio)."""
+    c = np.cumsum(np.insert(np.asarray(x, float), 0, 0.0))
+    i = np.arange(1, len(x) + 1)
+    return (c[i] - c[np.maximum(i - v, 0)]) / np.minimum(i, v)
+
+
+def episodios_registro(ruta):
+    """Recompensa total y longitud de cada episodio de un registro por paso del entorno."""
+    ep = {}
+    for f in leer(ruta):
+        r, n = ep.get(f['episodio'], (0.0, 0))
+        ep[f['episodio']] = (r + float(f['r']), n + 1)
+    return np.array([v[0] for v in ep.values()]), np.array([v[1] for v in ep.values()])
+
+
+def aprendizaje(etiqueta, ruta_aleatorio, salida, ventana=20):
+    with open(os.path.join('p3_logs', f'monitor_{etiqueta}.monitor.csv')) as fh:
+        fh.readline()                                     # línea JSON de cabecera de SB3
+        filas = list(csv.DictReader(fh))
+    r = np.array([float(f['r']) for f in filas])
+    lon = np.array([int(f['l']) for f in filas])
+    des = [f['desenlace'] for f in filas]
+    x = np.cumsum(lon)                                    # pasos de step() al acabar cada episodio
+    ra, la = episodios_registro(ruta_aleatorio) if ruta_aleatorio else (None, None)
+
+    fig, (a1, a2, a3) = plt.subplots(3, 1, figsize=(7.0, 7.8), sharex=True)
+    a1.plot(x, r, color=AZUL, lw=0.8, alpha=0.3, label='episodio')
+    a1.plot(x, media_movil(r, ventana), color=AZUL, lw=2, label=f'media móvil ({ventana} ep.)')
+    if ra is not None:
+        a1.axhline(ra.mean(), color=GRIS, ls='--', lw=1.2,
+                   label=f'política aleatoria (media de {len(ra)} ep.)')
+    a1.set_ylabel('Recompensa del episodio\n(adimensional)')
+    a1.set_title(f'Curva de aprendizaje de SAC en C4 (semilla 0, {x[-1]} pasos, {len(r)} episodios)')
+    a1.legend(frameon=False, fontsize=8, loc='lower right')
+
+    a2.plot(x, lon, color=NARANJA, lw=0.8, alpha=0.3, label='episodio')
+    a2.plot(x, media_movil(lon, ventana), color=NARANJA, lw=2, label=f'media móvil ({ventana} ep.)')
+    if la is not None:
+        a2.axhline(la.mean(), color=GRIS, ls='--', lw=1.2, label='política aleatoria')
+    a2.set_ylabel('Duración del episodio\n(pasos de step())')
+    a2.set_title('Duración por episodio (máximo 300 pasos)')
+    a2.legend(frameon=False, fontsize=8, loc='upper left')
+
+    base = np.zeros(len(r))
+    for d in ['completado', 'colision', 'fuera_calzada', 'perdido']:
+        frac = media_movil([1.0 if v == d else 0.0 for v in des], ventana)
+        a3.fill_between(x, base, base + frac, color=COLOR_DESENLACE[d], alpha=0.85, lw=0,
+                        label=NOMBRE_DESENLACE[d])
+        base = base + frac
+    a3.set_ylim(0, 1)
+    a3.set_ylabel(f'Fracción de episodios\n(últimos {ventana})')
+    a3.set_xlabel('Pasos de step() acumulados')
+    a3.set_title('Causa de fin del episodio')
+    a3.legend(frameon=False, fontsize=8, ncol=4, loc='upper center', bbox_to_anchor=(0.5, -0.3))
+    fig.tight_layout()
+    fig.savefig(os.path.join(RUTA, salida))
+    plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--calib', help='CSV de p3_calibrar_guia.py')
     ap.add_argument('--detector', default=os.path.join('p3_modelos', 'detector_guia.json'))
+    ap.add_argument('--aprendizaje', nargs='*', default=[], help='etiquetas de monitor_<etiqueta>')
+    ap.add_argument('--aleatorio', help='registro por paso de la política aleatoria (referencia)')
+    ap.add_argument('--ventana', type=int, default=20, help='episodios de la media móvil')
     args = ap.parse_args()
     os.makedirs(RUTA, exist_ok=True)
     if args.calib:
@@ -151,6 +225,8 @@ def main():
     ruta_ent = os.path.join('p3_logs', 'detector_entrenamiento.csv')
     if os.path.exists(ruta_ent):
         detector_entrenamiento(leer(ruta_ent), 'detector_entrenamiento.png')
+    for et in args.aprendizaje:
+        aprendizaje(et, args.aleatorio, f'aprendizaje_{et}.png', args.ventana)
     print(f'Figuras en {RUTA}/')
 
 

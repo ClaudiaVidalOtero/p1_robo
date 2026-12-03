@@ -701,3 +701,44 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             por recorrido, 0 contactos, separación media 0,81 m, 35 % en banda,
             guía visible el 70 % de los pasos; 0 de 2 paradas superadas.
             0,315 s por paso con reinicios.
+
+[2026-12-03] 24. Primer entrenamiento SAC en C4 (sac_s0), evaluación y diagnóstico
+-----------------------------------------------------------------
+  - Qué:    * p3_entrenar.py entrenar --pasos 30000 --semilla 0 (C4, perfil_sim,
+              multiplicador 1, físicas simplificadas). 225 episodios, 147,7 min,
+              0,295 s por paso con reinicios y actualizaciones.
+              Modelo: p3_modelos/politica_sac_s0.zip (+ .json de configuración).
+              Registros: monitor_sac_s0.monitor.csv, pasos_sac_s0.csv, consola_sac_s0.txt.
+            * p3_graficas.py --aprendizaje <etiqueta> --aleatorio <registro>:
+              curva de aprendizaje (recompensa y duración por episodio frente a
+              pasos de step(), serie cruda + media móvil de 20 episodios, fracción
+              por desenlace, referencia aleatoria) -> p3_graficas/aprendizaje_sac_s0.png
+            * p3_evaluar.py: opción --sin-pausa (no espera Enter antes de cada
+              configuración; en segundo plano input() daba EOFError).
+            * Evaluación C4 (5 recorridos de 120 s, determinista) de sac_s0 y de la
+              política aleatoria; métricas en p3_logs/eval_metricas_aleatorio_sac_s0_*.csv
+  - Resultados (entrenamiento, por tramos de pasos): recompensa media -79 (0-1k,
+            aleatorio) -> +8 (5-10k) -> +24 (15-20k) -> +24 (25-30k); duración
+            83 -> 143 -> 146 -> 173 pasos (sigue subiendo). Solo 3 de 225 episodios
+            completados; el resto se reparte entre fuera de calzada y guía perdido.
+  - Resultados (evaluación C4, 5 recorridos cada una):
+                         aleatoria   sac_s0
+            completados      0          0      (aleatoria 3 perdido + 2 fuera; sac 5 perdido)
+            salidas/rec.    0,8        0,2
+            % fuera carril 25,9        5,4
+            contactos/rec.  0          0
+            paradas sup.   0/2        2/5
+            separación m   0,81       0,61
+            % en banda     27,5       70,6
+            % guía visible 61,2       93,4
+            SAC mejora claramente carril y seguimiento, pero ningún recorrido pasa
+            de ~32 s.
+  - DIAGNÓSTICO: los 5 recorridos de sac_s0 acaban en "guía perdido" con la
+            PARADA OPERATIVA activa (v = 0) mientras el guía se aleja. La validez del
+            carril media es 0,24 incluso CON el seguidor dentro del carril: el 60 % de
+            los pasos solo se ve una línea, y con una línea la validez es 0,5 x
+            fracción de ventanas (máximo 0,38). El umbral validez_carril_min = 0,3
+            cae en el valor típico -> parada operativa el 39 % de los pasos durante
+            TODO el entrenamiento (44 % en la evaluación). Error de calibración del
+            perfil, no de la política: la parada debía saltar sin carril, no con
+            una sola línea.

@@ -1,0 +1,11 @@
+etiqueta,config,episodio,pasos,duracion_s,desenlace,periodo_medio_s,pct_guia_visible,validez_carril_media,pct_parada_operativa,fuente,completado,salidas_carril,pct_fuera_carril,contactos,sep_media_m,sep_min_m,pct_en_banda,paradas,paradas_superadas,paradas_fallidas,paradas_no_juzgables,detalle_paradas
+aleatorio,C4,1,82,16.7,perdido,0.194,53.7,0.198,45.1,verdad_terreno,0,1,25.6,0,0.62,0.23,35.4,0,0,0,0,[]
+aleatorio,C4,2,41,10.5,fuera_calzada,0.253,85.4,0.238,36.6,verdad_terreno,0,1,43.9,0,0.84,0.466,17.1,0,0,0,0,[]
+aleatorio,C4,3,120,23.6,perdido,0.195,68.3,0.212,40.8,verdad_terreno,0,0,0.0,0,0.9,0.414,14.2,1,0,1,0,"[{""inicio_s"": 20.4, ""fin_s"": 22.9, ""estado"": ""fallida"", ""contacto"": false, ""se_detiene"": true, ""reanuda"": true}]"
+aleatorio,C4,4,94,20.6,perdido,0.217,43.6,0.203,47.9,verdad_terreno,0,1,29.8,0,1.151,0.472,10.6,1,0,1,0,"[{""inicio_s"": 18.4, ""fin_s"": 20.1, ""estado"": ""fallida"", ""contacto"": false, ""se_detiene"": true, ""reanuda"": false}]"
+aleatorio,C4,5,20,4.0,fuera_calzada,0.191,55.0,0.247,5.0,verdad_terreno,0,1,30.0,0,0.561,0.412,60.0,0,0,0,0,[]
+sac_s0,C4,1,141,31.6,perdido,0.217,95.0,0.2,40.4,verdad_terreno,0,1,27.0,0,0.643,0.38,61.0,0,0,0,0,[]
+sac_s0,C4,2,125,27.4,perdido,0.218,93.6,0.23,48.0,verdad_terreno,0,0,0.0,0,0.624,0.365,75.2,1,0,1,0,"[{""inicio_s"": 18.7, ""fin_s"": 21.4, ""estado"": ""fallida"", ""contacto"": false, ""se_detiene"": true, ""reanuda"": false}]"
+sac_s0,C4,3,144,31.7,perdido,0.219,94.4,0.213,50.7,verdad_terreno,0,0,0.0,0,0.598,0.322,66.7,2,1,1,0,"[{""inicio_s"": 13.0, ""fin_s"": 16.0, ""estado"": ""superada"", ""contacto"": false, ""se_detiene"": true, ""reanuda"": true}, {""inicio_s"": 23.4, ""fin_s"": 26.1, ""estado"": ""fallida"", ""contacto"": false, ""se_detiene"": true, ""reanuda"": true}]"
+sac_s0,C4,4,113,23.9,perdido,0.21,92.9,0.252,43.4,verdad_terreno,0,0,0.0,0,0.634,0.355,72.6,1,0,1,0,"[{""inicio_s"": 13.8, ""fin_s"": 16.4, ""estado"": ""fallida"", ""contacto"": false, ""se_detiene"": true, ""reanuda"": false}]"
+sac_s0,C4,5,147,30.7,perdido,0.208,91.2,0.223,40.1,verdad_terreno,0,0,0.0,0,0.567,0.318,77.6,1,1,0,0,"[{""inicio_s"": 17.3, ""fin_s"": 19.4, ""estado"": ""superada"", ""contacto"": false, ""se_detiene"": true, ""reanuda"": true}]"
