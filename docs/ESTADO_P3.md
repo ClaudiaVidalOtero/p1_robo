@@ -1,6 +1,6 @@
 # Estado de la P3 (resumen vivo; el histórico está en docs/CAMBIOS.txt)
 
-Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 2026-12-02 (noche)
+Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 2026-12-03 (madrugada)
 
 ## Próximas citas
 - Jue 03/12 17:30: revisión con el profesor -> resultados + figuras + decisión del detector.
@@ -21,7 +21,15 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
   periodo ~0,21 s, recompensa con verdad del terreno, parada operativa, registro por paso.
 - p3_entrenar.py hecho (CAMBIOS 22): aleatorio / entrenar / probar; prueba de humo OK (0,30 s/paso).
 - Captura continua en real con el guía teleoperado (teleop_robobo.py del profesorado, CAMBIOS 21).
-- AÚN NO HAY: línea base aleatoria, entrenamiento largo, evaluador C4, nada en real.
+- p3_evaluar.py hecho (CAMBIOS 23): métricas del enunciado por recorrido y configuración.
+- PRIMER SAC (sac_s0, 30000 pasos C4, CAMBIOS 24): aprende (recompensa -79 -> +24; en
+  evaluación 5,4 % fuera de carril frente a 25,9 %, 70,6 % en banda frente a 27,5 %, 2/5
+  paradas superadas) pero 0/5 recorridos completados: todos acaban en guía perdido.
+- PROBLEMA DETECTADO: la parada operativa salta el ~40 % de los pasos porque la validez
+  del carril con una sola línea es <= 0,38 y el umbral es 0,3 -> el seguidor se queda
+  quieto y pierde al guía. Hay que recalibrar (umbral y/o validez con una línea) y
+  reentrenar (sac_s1).
+- AÚN NO HAY: nada en real, perfil_real.json.
 - Datos: capturas s1 (3856 img) y s2 (821 válidas) en p3_datos/sim; los .npz se regeneran con
   p3_etiquetar.py dataset (no se versionan).
 
@@ -32,8 +40,9 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
    0,57); criterio de mejor época con la localización; evaluarlo en imágenes reales (sin
    reentrenar) y afinarlo con ellas.
 3. Carril: calibrarlo en real (la caja del guía ya se tapa en p3_entorno.py).
-4. Lanzar línea base (aleatorio, 8 ep.) y SAC 30000 pasos en C4 (~2,5 h); evaluador C4 en sim
-   (reutilizar paradas de P2/p2_graficas.py) -> perfil_real.json -> real.
+4. Recalibrar la parada operativa (validez_carril_min / validez con una línea) y reentrenar
+   SAC en C4 (~2,5 h), continuando desde sac_s0 o desde cero; evaluar con p3_evaluar.py
+   --sin-pausa -> perfil_real.json -> real.
 5. Detector: añadir negativos (seguidor girado, guía fuera de imagen): falso positivo a 1,47 m.
 
 ## Decisiones tomadas
