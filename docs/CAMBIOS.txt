@@ -742,3 +742,22 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             TODO el entrenamiento (44 % en la evaluación). Error de calibración del
             perfil, no de la política: la parada debía saltar sin carril, no con
             una sola línea.
+
+[2026-12-03] 25. Comprobación visual del borrado de la pelota (p3_ver_inpaint.py)
+-----------------------------------------------------------------
+  - Qué:    p3_ver_inpaint.py: para cada imagen guarda original | zona borrada en
+            rojo | resultado de p3_etiquetar.borrar_pelota, más una ampliación x3
+            antes/después, en p3_logs/inpaint/ (--salida). Solo dibuja: usa la
+            misma máscara (HSV + dilatación 7x7 px) y el mismo inpainting de Telea
+            (radio 5 px) que el detector. No cambia ningún resultado.
+  - Por qué: revisar qué recibe el detector del guía en simulación y documentar el
+            borrado en la memoria.
+  - Observado: con el guía a 0,65 m la máscara cubre la pelota sin halo, pero el
+            relleno deja una mancha gris difuminada sobre el cuerpo del guía (el
+            guía real no la tiene: posible diferencia sim-real). En las capturas
+            calib_guia_con_pelota_* (tilt antiguo) la máscara borra CÉSPED verde de
+            Follow City (hasta 10084 px, 3,3 % de la imagen) y lo rellena con
+            manchas blancas que podrían parecer líneas. Con tilt 105 apenas se ve
+            césped, pero falta comprobarlo en las imágenes de entrenamiento s1/s2
+            (no están en este equipo). Arreglo posible si aparece: borrar solo la
+            mancha verde redonda más grande (detectar_pelota) en vez de todo el verde.
