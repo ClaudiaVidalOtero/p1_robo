@@ -761,3 +761,137 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             césped, pero falta comprobarlo en las imágenes de entrenamiento s1/s2
             (no están en este equipo). Arreglo posible si aparece: borrar solo la
             mancha verde redonda más grande (detectar_pelota) en vez de todo el verde.
+
+[2026-12-03] 26. Carril: buscar las líneas donde la cámara ve el suelo (x_min, x_ref, validez con una línea)
+-----------------------------------------------------------------
+  - Problema: con el modelo de cámara de sim (tilt 105) la imagen empieza en el
+            suelo a ~0,32 m por delante (a 0,30 m ya no se ve; a 0,40 m se ven
+            ±0,19 m y a 0,50 m ±0,25 m). El detector arrancaba las líneas en el
+            tercio cercano de la vista cenital (0,12-0,38 m, casi todo fuera de la
+            imagen) y medía a x_ref = 0,30 m (fuera de la imagen: extrapolación).
+            Resultado: el 58 % de las imágenes con una sola línea, validez <= 0,38 y
+            la parada operativa de sac_s0 (CAMBIOS 24).
+  - Qué:    * p3_carril.py: nuevo parámetro carril.factor_una_linea (validez con una
+              línea = factor x fracción de ventanas; antes 0,5 fijo en el código).
+            * p3_medir_carril.py: capturar (entorno P3 en sim con sac_s0 + ruido,
+              parada operativa desactivada SOLO ahí; guarda imagen, caja del guía y
+              verdad = lateral del rastro del guía a 0,25-0,70 m en el marco del
+              seguidor), comparar (mismas imágenes y cajas, varias configuraciones;
+              tabla y detalle por imagen) y figura (desde los registros).
+            * Captura c1: 900 imágenes, 10 episodios (p3_datos/sim/carril_c1/).
+  - Resultados (900 imágenes; válidas = validez >= 0,3; errores solo en válidas
+            con verdad, |verdad| <= 0,30 m):
+                              actual   solo f=0,8   NUEVO    x_ref 0,45
+            x_min / x_ref m   0,12/0,30 0,12/0,30  0,33/0,40  0,33/0,45
+            0 / 1 / 2 líneas  25/58/17  25/58/17   18/41/41   18/41/41  %
+            validez media     0,22      0,31       0,40       0,40
+            % válidas         37,6      51,4       60,3       59,6
+            err. desp. med/p90 0,85/2,65 0,91/2,98 0,78/3,41  0,97/3,93 cm
+            err. ángulo med/p90 4,5/12,6 4,8/14,8  3,3/8,9    2,7/7,6  grados
+            Figura: p3_graficas/carril_c1.png. Tablas: p3_logs/carril_c1_*.csv.
+  - Decisión: perfil_sim.json -> x_min_m 0,33, x_ref_m 0,40, factor_una_linea 0,8.
+            Dos líneas x2,4, válidas 38 -> 60 %, ángulo más preciso; el desplazamiento
+            sigue en ~0,8 cm de mediana. x_ref 0,40 frente a 0,45: menos error de
+            desplazamiento y más imágenes con verdad (el guía suele ir a < 0,5 m).
+  - Límites: el p90 del desplazamiento sube (3,4 cm) por unos pocos casos con el
+            signo cambiado (una sola línea asignada al lado equivocado: discontinua
+            tomada como borde o al revés); distinguir discontinua/continua lo
+            resolvería. Sigue habiendo un 18 % de imágenes sin líneas (guía muy cerca
+            tapando la calzada, seguidor girado o fuera de carril) y un 40 % no
+            válidas: la parada operativa necesita 1 s seguido sin carril válido, a
+            revisar en el reentrenamiento. Verdad con el rastro del guía (≈ centro de
+            su carril) y la pose del seguidor al percibir (desfase de imagen <= 0,3 s).
+  - Efecto: la observación del carril cambia (otro x_ref): sac_s0 ya no es
+            comparable; hay que reentrenar (sac_s1). perfil_real.json tendrá que
+            calcular su propio x_min_m con la cámara real.
+
+-----------------------------------------------------------------
+[2026-12-07] 27. Herramienta para elegir el tilt en el robot real (p3_ver_camara.py)
+-----------------------------------------------------------------
+  - Qué:    p3_ver_camara.py: se conecta a la app del Robobo con robobopy (sin ROS,
+            se ejecuta en Windows), mueve tilt/pan con el teclado y muestra en
+            directo el stream de la cámara con tilt, pan, resolución e imágenes/s.
+            Tecla c guarda la imagen original en p3_datos/real/capturas/ con el
+            tilt y el pan en el nombre.
+  - Por qué: elegir en el laboratorio el tilt de perfil_real.json viendo qué parte
+            del carril y del guía entra en la imagen, antes de las capturas de
+            p3_capturar_real.py.
+  - Efecto: ninguno sobre el entorno, la percepción ni la política (herramienta
+            aparte). El stream de robobopy puede tener otra resolución que
+            camera/image_raw: sirve para encuadrar, no para medir.
+
+-----------------------------------------------------------------
+[2026-12-07] 28. p3_ver_camara.py: grabación de datos y aviso de stream sin imagen
+-----------------------------------------------------------------
+  - Qué:    * Tecla g: grabación continua (máx. --hz imágenes/s) en
+              p3_datos/real/camara/<sesion>/<toma>_<n>/; tecla c: foto suelta.
+            * registro.csv por sesión: t_pc_s (s, época Unix), t_movil_ms y
+              frame_id (los que manda el móvil con cada imagen), tilt_grados,
+              pan_grados, toma, archivo, ancho_px, alto_px. sesion.json con IP,
+              fecha, tilt/pan iniciales, --hz e iluminación.
+            * Lectura del stream con espera corta (0,05 s): la ventana responde
+              aunque no lleguen imágenes; si pasan 3 s sin imagen se avisa en
+              pantalla y se reenvía startCamera/startStream cada 5 s.
+  - Por qué: en el aula (07/12) el puerto 40405 del móvil aceptaba la conexión
+            pero no enviaba ningún byte (teleop sin vídeo). Hace falta ver en
+            directo si llega imagen y, cuando llegue, guardar datos con marcas
+            temporales para calibrar (enunciado 3.3) sin depender del puente ROS.
+  - Efecto: ninguno sobre el entorno, la percepción ni la política.
+
+-----------------------------------------------------------------
+[2026-12-07] 29. Visor en directo de la detección del guía (p3_ver_guia.py)
+-----------------------------------------------------------------
+  - Qué:    p3_ver_guia.py (ROS, en el contenedor, con el puente en marcha): sobre
+            camera/image_raw dibuja la caja del detector propio (verde; misma
+            clase p3_entorno.GuiaPropio y mismo guia.confianza_min que la
+            política) y la de detected_object (azul; solo detecciones nuevas y
+            de hace < guia.edad_max_deteccion_s). Escribe posx en [-1, 1] (signo
+            de espejo corregido), tamaño = alto caja / alto imagen, confianza,
+            % de imágenes con detección en 5 s, edad de la imagen (ms) y tiempo
+            de la CNN (ms). La imagen se muestra corregida de espejo. Tecla c:
+            guarda la imagen original en p3_datos/real/ver_guia/ y una fila con
+            ambos detectores en p3_logs/ver_guia_<fecha>.csv (--nota). Al arrancar
+            fija el tilt de camara.tilt_grados (105) por base/move_tilt (--tilt;
+            tecla t lo reenvía).
+  - Por qué: comprobar en el aula si la CNN entrenada en sim detecta al guía real
+            (sin pelota) y compararla con detected_object, antes de calibrar.
+            En real no se borra la pelota (solo con --sim).
+  - Efecto: ninguno sobre el entorno, la percepción ni la política.
+  - Nota:   cámara real en espejo horizontal, como en sim (comprobado 07/12):
+            perfil_real.json -> camara.espejo = true.
+
+-----------------------------------------------------------------
+[2026-12-07] 30. Captura real: ángulo del carril con el pan y aviso de cámara congelada
+-----------------------------------------------------------------
+  - Qué:    p3_capturar_real.py:
+            * --angulo-con-pan (modo carril): el robot se coloca MIRANDO RECTO con
+              el lateral pedido y el ángulo se simula girando el pan
+              (base/move_pan) a signo_pan * angulo_grados; vuelve a pan 0 tras
+              cada posición y al salir. meta_carril.json guarda angulo_con_pan y
+              signo_pan.
+            * Al empezar (modos guia/carril/continuo) fija pan 0 además del tilt.
+            * Aviso si las imágenes de una posición son todas idénticas (cámara
+              congelada: pasó en lab1 con d0.30_l+3/+6/+10).
+  - Por qué: no se puede girar el robot 10-20 grados a mano con precisión. Con
+            tilt 105 la lente está sobre el eje de las ruedas (adelanto 0 m,
+            medido), así que girar el pan equivale a girar el robot sobre sí mismo.
+  - Signo:  comprobado en el robot (07/12): pan +20 -> la imagen corregida de
+            espejo se desplaza ~170 px a la izquierda = la cámara mira a la
+            DERECHA. Con el convenio "ángulo > 0 = morro a la derecha",
+            signo_pan = +1 (valor por defecto).
+  - Efecto: ninguno sobre el entorno, la percepción ni la política.
+
+-----------------------------------------------------------------
+[2026-12-07] 31. Se deshace el ángulo con pan de la entrada 30
+-----------------------------------------------------------------
+  - Qué:    p3_capturar_real.py: quitados --angulo-con-pan, --signo-pan, el pan a 0
+            al empezar y la función pan(). Se mantiene el aviso de imágenes
+            congeladas. El ángulo del carril se vuelve a poner A MANO girando el
+            robot.
+            Datos: borradas de p3_datos/real/lab1_carril_recta/ las posiciones
+            tomadas con el pan (l+0_a-10, l+0_a-20, l+0_a-30: carpetas y sus 30
+            filas de carril.csv) y las claves del pan en meta_carril.json. Las
+            posiciones con ángulo 0 (l 0, ±3, ±6) se tomaron con pan 0 y se
+            conservan.
+  - Por qué: decisión del grupo: los ángulos se colocan girando el robot a mano.
+  - Efecto: ninguno sobre el entorno, la percepción ni la política.

@@ -27,7 +27,8 @@ Pasos:
        validez           0-1: fracción de ventanas con línea, si están las dos
                          líneas y si el ancho medido se parece al esperado.
      Si solo se ve una línea, el centro se deduce con el ancho esperado del
-     carril y la validez baja.
+     carril y la validez se multiplica por factor_una_linea (perfil; 0,5 hasta
+     CAMBIOS 26).
 
 USO (sin ROS, sobre imágenes guardadas, para depurar y calibrar):
     python3 p3_carril.py --perfil perfil_sim.json --imagenes p3_datos/sim/s1/img --n 20
@@ -59,6 +60,7 @@ POR_DEFECTO = {
         'x_ref_m': 0.30,                          # distancia a la que se dan las medidas
         'ventanas': 12, 'margen_ventana_m': 0.04, 'pixeles_min_ventana': 6,
         'busqueda_max_m': 0.35,                   # línea más cercana a cada lado, hasta aquí
+        'factor_una_linea': 0.5,                  # validez con una sola línea = factor x fracción
     },
 }
 
@@ -163,7 +165,7 @@ class DetectorCarril:
         else:
             lado, (c, frac) = next(iter(ajustes.items()))
             centro = c + np.array([0, 0, media if lado == 'izq' else -media])
-            res['validez'] = float(0.5 * frac)                       # una sola línea: la mitad
+            res['validez'] = float(p['factor_una_linea'] * frac)     # una sola línea: menos fiable
         res['desplazamiento_m'] = float(-val(centro, xr))              # robot respecto al centro
         res['angulo_rad'] = float(math.atan(der(centro, xr)))
         res['curvatura_1m'] = float(2 * centro[0])

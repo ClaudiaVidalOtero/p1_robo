@@ -161,12 +161,17 @@ def capturar_posiciones(robot, carpeta, args, campos, nombre_pos):
             os.makedirs(sub, exist_ok=True)
             input('  Coloca los robots, apártate del encuadre y pulsa Enter...')
             n_det = len(robot.det)
+            huellas = set()
             for i in range(args.imagenes):
                 t, img = robot.imagen_nueva()
+                huellas.add(hash(img.tobytes()))
                 f = os.path.join(sub, f'{i:03d}.png')
                 cv2.imwrite(f, img)
                 w.writerow([*valores, round(t, 3), 'imagen', f, '', '', '', '', '', '', ''])
                 robot.girar(args.intervalo)
+            if len(huellas) == 1 and args.imagenes > 1:
+                print('  ¡AVISO! Las imágenes son TODAS IGUALES: la cámara está congelada. '
+                      'Reinicia el puente y repite esta posición.')
             robot.girar(max(0.0, args.escucha - args.imagenes * args.intervalo))
             dets = robot.det[n_det:]
             for t, m in dets:

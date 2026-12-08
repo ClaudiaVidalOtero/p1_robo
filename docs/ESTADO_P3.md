@@ -29,6 +29,10 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
   del carril con una sola línea es <= 0,38 y el umbral es 0,3 -> el seguidor se queda
   quieto y pierde al guía. Hay que recalibrar (umbral y/o validez con una línea) y
   reentrenar (sac_s1).
+- CARRIL RECALIBRADO (03/12 tarde, CAMBIOS 26): la cámara no ve el suelo a < 0,32 m; el
+  detector buscaba ahí. perfil_sim: x_min_m 0,33, x_ref_m 0,40, factor_una_linea 0,8 ->
+  dos líneas 17 -> 41 %, imágenes válidas 38 -> 60 % (p3_medir_carril.py, figura
+  p3_graficas/carril_c1.png). Cambia la observación: hay que reentrenar (sac_s1).
 - AÚN NO HAY: nada en real, perfil_real.json.
 - Datos: capturas s1 (3856 img) y s2 (821 válidas) en p3_datos/sim; los .npz se regeneran con
   p3_etiquetar.py dataset (no se versionan).
@@ -40,7 +44,8 @@ Entrega: domingo 13/12/2026 23:59 · Prioridad: C4 · Última actualización: 20
    0,57); criterio de mejor época con la localización; evaluarlo en imágenes reales (sin
    reentrenar) y afinarlo con ellas.
 3. Carril: calibrarlo en real (la caja del guía ya se tapa en p3_entorno.py).
-4. Recalibrar la parada operativa (validez_carril_min / validez con una línea) y reentrenar
+4. (Carril ya recalibrado, CAMBIOS 26.) Revisar si con un 60 % de válidas la parada
+   operativa sigue saltando demasiado (validez_carril_min / tiempo_max_sin_carril_s) y reentrenar
    SAC en C4 (~2,5 h), continuando desde sac_s0 o desde cero; evaluar con p3_evaluar.py
    --sin-pausa -> perfil_real.json -> real.
 5. Detector: añadir negativos (seguidor girado, guía fuera de imagen): falso positivo a 1,47 m.
