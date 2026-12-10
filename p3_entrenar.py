@@ -30,7 +30,7 @@ import time
 
 import numpy as np
 
-from p3_entorno import RoboboP3Env
+from p3_entorno import RoboboP3Env, cargar_perfil
 
 RUTA_LOGS = 'p3_logs'
 RUTA_MODELOS = 'p3_modelos'
@@ -85,6 +85,61 @@ def resumen_episodios(env, politica, n, titulo):
           f'{(time.time() - t0) / max(pasos_tot, 1):.3f} s/paso (con reinicios)')
 
 
+def crear_callback_resumen(perfil, ventana=20):
+    """Callback de SB3 que imprime una línea al terminar cada episodio de entrenamiento.
+
+    Con la verdad del terreno del info de cada paso (solo sim): % de pasos en la
+    banda de separación, % en el carril (|e| <= semiancho), contactos (entradas en
+    d < colision_m), % en parada operativa y v media; más la recompensa, la media
+    de los últimos `ventana` episodios y el desenlace. No cambia el entrenamiento.
+    """
+    from stable_baselines3.common.callbacks import BaseCallback
+
+    r = perfil['recompensa']
+    lo, hi = r['banda_m']
+
+    class ResumenEpisodio(BaseCallback):
+        def _on_training_start(self):
+            self.t0 = time.time()
+            self.recompensas = []
+            self._nuevo()
+
+        def _nuevo(self):
+            self.n = self.banda = self.carril = self.contactos = self.parada = 0
+            self.v = 0.0
+            self.cerca_prev = False
+
+        def _on_step(self):
+            for info in self.locals['infos']:
+                d, e = info.get('d_m'), info.get('e_m')
+                self.n += 1
+                if d is not None:
+                    self.banda += lo <= d <= hi
+                    cerca = d < r['colision_m']
+                    self.contactos += cerca and not self.cerca_prev
+                    self.cerca_prev = cerca
+                if e is not None:
+                    self.carril += abs(e) <= r['semiancho_carril_m']
+                self.parada += bool(info.get('parada_operativa'))
+                self.v += info.get('v_ms', 0.0)
+                if 'episode' in info:                    # lo añade Monitor al terminar
+                    ep = info['episode']
+                    self.recompensas.append(ep['r'])
+                    media = np.mean(self.recompensas[-ventana:])
+                    n = max(self.n, 1)
+                    print(f'ep {len(self.recompensas):4d} | paso {self.num_timesteps:6d} | '
+                          f'{(time.time() - self.t0) / 60:5.1f} min | r {ep["r"]:8.1f} '
+                          f'(media {min(ventana, len(self.recompensas))}: {media:7.1f}) | '
+                          f'{ep["l"]:3d} pasos | {info.get("desenlace", "?"):13s} | '
+                          f'banda {100 * self.banda / n:3.0f}% | carril {100 * self.carril / n:3.0f}% | '
+                          f'contactos {self.contactos} | parada op {100 * self.parada / n:3.0f}% | '
+                          f'v media {self.v / n:.3f} m/s', flush=True)
+                    self._nuevo()
+            return True
+
+    return ResumenEpisodio()
+
+
 def modo_aleatorio(args):
     env = crear_env(args, f'aleatorio_s{args.semilla}')
     env.action_space.seed(args.semilla)
@@ -96,7 +151,7 @@ def modo_aleatorio(args):
 
 def modo_entrenar(args):
     from stable_baselines3 import SAC
-    from stable_baselines3.common.callbacks import CheckpointCallback
+    from stable_baselines3.common.callbacks import CallbackList, CheckpointCallback
     from stable_baselines3.common.monitor import Monitor
 
     etiqueta = args.etiqueta or f'sac_s{args.semilla}'
@@ -127,9 +182,12 @@ def modo_entrenar(args):
                        'perfil': args.perfil, 'config_guia': args.config_guia,
                        'pasos': args.pasos, 'pasos_max_episodio': args.pasos_max,
                        'continuar': args.continuar}, fh, indent=2, ensure_ascii=False)
-        cb = CheckpointCallback(save_freq=args.checkpoint,
-                                save_path=os.path.join(RUTA_CHECKPOINTS, etiqueta),
-                                name_prefix=etiqueta, save_replay_buffer=True)
+        cb = CallbackList([
+            CheckpointCallback(save_freq=args.checkpoint,
+                               save_path=os.path.join(RUTA_CHECKPOINTS, etiqueta),
+                               name_prefix=etiqueta, save_replay_buffer=True),
+            crear_callback_resumen(cargar_perfil(args.perfil)),   # una línea por episodio
+        ])
         print(f'\nEntrenando SAC {args.pasos} pasos ({etiqueta}); copias cada {args.checkpoint} '
               f'pasos en {RUTA_CHECKPOINTS}/{etiqueta}/. Ctrl-C guarda y sale.\n')
         t0, pasos0 = time.time(), modelo.num_timesteps
