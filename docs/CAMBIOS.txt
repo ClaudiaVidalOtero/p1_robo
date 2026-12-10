@@ -978,3 +978,11 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
   - Efecto: cambia la política que se entrene a partir de ahora (sac_s2). sac_s1 y
             sac_s0 se evalúan con la recompensa que tenían (no se reescriben). Hay que
             comprobar que no se pare demasiado (parada operativa y carreras completadas).
+
+38. perfil_real.json (provisional), 10/12/2026
+    - Nuevo perfil del robot real, mismas claves que perfil_sim.json.
+    - Cámara: altura_m 0,22 y adelanto_m 0,0 de medidas_manuales.json (cinta métrica, tilt 105). Tilt, intrínsecos y resolución de camera_info del robot.
+    - Carril: ancho_esperado_m 0,21 (medido en real). Resto de parámetros de sim sin recalibrar: PROVISIONAL.
+    - Escalas de motor de la calibración lab1 (09/12): escala_v 1,52 (media de 1,67 / 1,50 / 1,40), escala_w 1,53 (giros de 1,0 rad/s). Sustituir por motores_10dic cuando exista.
+    - Política: p3_modelos/politica_sac_s2.zip, pendiente de evaluación en sim.
+    - Pendiente de verificar en el robot: espejo (copiado de sim) y pitch_grados (no medido).

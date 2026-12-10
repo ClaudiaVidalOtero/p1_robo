@@ -1,0 +1,85 @@
+{
+  "_descripcion": "Perfil del ROBOT REAL (RoboboCity, aula). PROVISIONAL: escalas de motor de la calibración lab1 (09/12/2026), no de la sesión motores_10dic. Unidades en el sufijo de cada clave: _m metros, _mm milímetros, _grados grados, _rad radianes, _s segundos, _hz hercios, _px píxeles, _ms m/s, _rads rad/s; sin sufijo = adimensional. Cambiar de entorno = elegir perfil_sim.json o perfil_real.json, sin tocar código.",
+  "entorno": "real",
+  "camara": {
+    "_origen": "medidas a mano con cinta métrica (p3_datos/real/medidas_manuales.json, 07/12/2026) y camera_info del robot (p3_datos/real/lab1/meta_motores.json)",
+    "tilt_grados": 105.0,
+    "pan_grados": 0.0,
+    "ancho": 480,
+    "alto": 640,
+    "fx": 384.0,
+    "fy": 384.0,
+    "cx": 240.0,
+    "cy": 320.0,
+    "pitch_grados": -19.2,
+    "_pitch": "no medido en real; se mantiene el valor de sim. Pendiente de comprobar",
+    "altura_m": 0.22,
+    "adelanto_m": 0.0,
+    "espejo": true,
+    "_espejo": "PENDIENTE DE VERIFICAR en el robot real: se ha copiado el valor de sim. Si la imagen sale invertida, cambiar a false",
+    "frecuencia_esperada_hz": 10.0,
+    "antiguedad_max_imagen_s": 0.3,
+    "espera_min_accion_s": 0.1,
+    "_sincronizacion": "step() usa una imagen recibida >= espera_min_accion_s después de publicar la acción y nunca más vieja que antiguedad_max_imagen_s"
+  },
+  "carril": {
+    "_origen": "parámetros de sim con ancho real medido (0,21 m entre centros de línea, medidas_manuales.json). Umbrales HSV y escalas de sim sin recalibrar en real: PROVISIONAL",
+    "x_min_m": 0.33,
+    "x_max_m": 0.9,
+    "y_max_m": 0.45,
+    "resolucion_m": 0.005,
+    "hsv_s_max": 60,
+    "hsv_v_min": 170,
+    "ancho_esperado_m": 0.21,
+    "x_ref_m": 0.4,
+    "ventanas": 12,
+    "margen_ventana_m": 0.04,
+    "pixeles_min_ventana": 6,
+    "busqueda_max_m": 0.35,
+    "factor_una_linea": 0.8,
+    "escala_desplazamiento_m": 0.13,
+    "escala_angulo_rad": 0.6,
+    "escala_curvatura_1m": 3.0
+  },
+  "guia": {
+    "_origen": "detector propio p3_detector.py (CNN) entrenado en sim sin pelota; sin recalibrar en real",
+    "modelo": "p3_modelos/detector_guia.pt",
+    "confianza_min": 0.5,
+    "ancho_ref_px": 480,
+    "_normalizacion": "posx = (cu - 0,5) * 2 en [-1, 1], con signo corregido de espejo; tamaño = alto_caja / alto_imagen en [0, 1]; sin detección: posx = tamaño = 0 y visible = 0",
+    "fuente": "propio",
+    "_fuente": "'propio' = CNN p3_detector.py sobre image_raw; 'detected_object' = detección del puente (variante)",
+    "borrar_pelota": false,
+    "edad_max_deteccion_s": 0.5
+  },
+  "politica": {
+    "modelo": "p3_modelos/politica_sac_s2.zip",
+    "_modelo": "sac_s2 pendiente de evaluación en sim (C4). Cambiar si el criterio no se cumple",
+    "v_max_ms": 0.3,
+    "w_max_rads": 1.0,
+    "escala_v": 1.52,
+    "escala_w": 1.53,
+    "_escalas": "velocidad real / velocidad pedida en cmd_vel. PROVISIONAL, de lab1 (09/12/2026): v = media de 1,67 / 1,50 / 1,40 (rectas 0,05 / 0,10 / 0,15 m/s); w = 1,53 (giros de 1,0 rad/s, los de 0,5 rad/s dieron 1,98 y no son consistentes). Sin medidas a 0,20 m/s. Se divide la acción por la escala antes de publicar. Sustituir por la sesión motores_10dic cuando exista",
+    "periodo_control_s": 0.2,
+    "_limites": "v en [0, v_max_ms] m/s y w en [-w_max_rads, w_max_rads] rad/s REALES; el guía va a 0,065-0,225 m/s (CAMBIOS 10)"
+  },
+  "seguridad": {
+    "tiempo_max_sin_carril_s": 1.0,
+    "tiempo_max_sin_guia_s": 1.5,
+    "validez_carril_min": 0.3,
+    "parada_operativa": true,
+    "parada_permite_giro": true,
+    "_parada": "sin carril válido > tiempo_max_sin_carril_s o sin guía > tiempo_max_sin_guia_s -> v = 0 (giro permitido para reencontrar al guía)"
+  },
+  "episodio": {
+    "pasos_max": 300,
+    "_pasos": "300 pasos x 0,2 s = 60 s",
+    "espera_primera_deteccion_s": 5.0
+  },
+  "robot": {
+    "ip": "<IP_DEL_MOVIL>",
+    "_ip": "IP del móvil en la red del aula. No se versiona: poner la real al lanzar el puente",
+    "modules": ["object_recognition", "camera"],
+    "_modules": "sin módulo sim (solo simulación)"
+  }
+}
