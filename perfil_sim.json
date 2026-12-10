@@ -49,17 +49,21 @@
     "_fuente": "'propio' = CNN p3_detector.py sobre image_raw; 'detected_object' = detección del puente (variante)",
     "borrar_pelota": false,
     "_borrar_pelota": "false: la pelota se ha quitado de la escena de RoboboSim (CAMBIOS 32). Con true, mascara_pelota (umbral HSV de verde, sin forma ni tamaño) borraría cualquier verde de la ciudad",
-    "edad_max_deteccion_s": 0.5
+    "edad_max_deteccion_s": 0.5,
+    "escala_tamano": 1.0,
+    "_escala_tamano": "adimensional: tamaño de la observación = alto_caja / alto_imagen x escala_tamano (sim = referencia, 1,0)",
+    "aleatorizar_escala_tamano": [0.8, 1.2],
+    "_aleatorizar_escala_tamano": "adimensional: SOLO al entrenar (p3_entrenar.py entrenar), un factor al azar por episodio en este rango multiplica el tamaño: tolerancia al error de calibración del tamaño en real. CAMBIOS 41"
   },
   "politica": {
     "modelo": "p3_modelos/politica_sac.zip",
-    "v_max_ms": 0.3,
+    "v_max_ms": 0.25,
     "w_max_rads": 1.0,
     "escala_v": 2.0,
     "escala_w": 1.85,
     "_escalas": "velocidad real / velocidad pedida en cmd_vel (sim: v x2,0, w x1,7-1,9; CAMBIOS 14). Se divide la acción por la escala antes de publicar",
     "periodo_control_s": 0.2,
-    "_limites": "v en [0, v_max_ms] m/s y w en [-w_max_rads, w_max_rads] rad/s REALES; el guía va a 0,065-0,225 m/s (CAMBIOS 10)"
+    "_limites": "v en [0, v_max_ms] m/s y w en [-w_max_rads, w_max_rads] rad/s REALES; el guía va a 0,065-0,225 m/s en sim (CAMBIOS 10) y a 0,05-0,22 m/s el guía real (robot_guia/guia_robobo.py). v_max_ms 0,30 -> 0,25 (CAMBIOS 41)"
   },
   "seguridad": {
     "tiempo_max_sin_carril_s": 1.0,
@@ -94,6 +98,8 @@
     "k_carril": 2.0,
     "r_fuera_carril": 0.5,
     "_r_fuera_carril": "castigo plano por paso con |e| > semiancho_carril_m (unidades: puntos/paso); CAMBIOS 37",
+    "k_cerca": 1.0,
+    "_k_cerca": "puntos/paso: castigo -k_cerca * v / v_max si d < banda_m[0] (avanzar demasiado cerca del guía; enseña a pararse con él). CAMBIOS 41",
     "r_vista": 0.2,
     "k_dgiro": 0.2,
     "colision_m": 0.2,

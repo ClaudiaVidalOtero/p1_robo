@@ -991,3 +991,21 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
     - Qué: la página principal (/) tiene un botón "Delante" en la fila de arriba (Izquierda y Derecha debajo). Mantenerlo pulsado avanza recto a la velocidad del deslizador; al soltar, se para. La flecha arriba / W pasan a usar este botón. Izquierda + Derecha a la vez siguen avanzando recto.
     - Por qué: mover el guía real en recta con un solo dedo desde el móvil durante las pruebas en la RoboboCity.
     - Efecto: solo el control remoto del guía (script del profesorado, ahora modificado). Ninguno sobre el entorno, la percepción ni la política. Probado con --simulado: Delante -> ruedas 30/30; al soltar -> parar.
+
+40. robot_guia/: programa del guía real del profesorado, 10/12/2026
+    - Qué: copiados sin modificar guia_robobo.py, guia_config_opencv.json y las instrucciones (PDF) en robot_guia/. Conduce el guía real por el carril exterior con OpenCV + PID y reproduce C1-C4 de RoboboSim (C4: variable 10/40 con paradas de 2-5 s, prob_parada 0,3, solo en rectas).
+    - Por qué: guía real para las pruebas del seguidor y la evaluación en C4; con la misma --semilla repite velocidades y paradas (comparación antes/después del reality gap).
+    - Uso: desde robot_guia/: python guia_robobo.py --ip <IP DEL GUÍA> --comprobar, y luego --perfil C4 --semilla <n>. Registro en robot_guia/registros_guia/.
+    - Efecto: ninguno sobre el entorno, la percepción ni la política del seguidor.
+
+41. Tamaño del guía calibrado en real, castigo por acercarse y v máx. 0,25 m/s (preparación de sac_s3), 10/12/2026
+    - Diagnóstico: en real el seguidor iba rápido y chocaba con el guía parado (p3_logs/eval_real_antes_C4.csv, sac_s2: a tamaño 0,7-0,8 aún pedía 0,04-0,08 m/s). La CNN propia sobre las imágenes de lab1 (p3_datos/real/lab1/guia, l+0) da alto = 0,119 / r en real y 0,240 / r en sim (p3_logs/eval_sac_s1_C4.csv), con r = distancia de la cámara del seguidor a la trasera del guía (sim: d_centros - 0,10 m; real: distancia de la cinta + 0,07 m; rmse 0,017 y 0,042). El guía real se ve la MITAD de grande: la política lo creía lejos y aceleraba. En sim sac_s1 sí respeta las paradas (0 contactos, 24/31 paradas superadas).
+      Supuesto: en lab1 la distancia se midió de parachoques a parachoques (es la que hace encajar 1/r; entre centros, 0,15 m sería imposible). Confirmarlo.
+    - Qué:
+      * p3_entorno.py: observación 2 (guia_tamano) = alto x guia.escala_tamano x factor del episodio. Nuevo término de recompensa 'cerca' = -k_cerca * v/v_max si d < banda_m[0]. Nuevo argumento aleatorizar (por defecto False): con él y en sim, cada reset elige el factor en guia.aleatorizar_escala_tamano.
+      * p3_entrenar.py: aleatorizar=True solo en modo entrenar (probar, evaluar y real no aleatorizan).
+      * p3_ver_guia.py: muestra el tamaño ya escalado (el que recibe la política).
+      * perfil_real.json: guia.escala_tamano 2,02; politica.v_max_ms 0,30 -> 0,25.
+      * perfil_sim.json: guia.escala_tamano 1,0; guia.aleatorizar_escala_tamano [0,8, 1,2]; recompensa.k_cerca 1,0; politica.v_max_ms 0,30 -> 0,25.
+    - Por qué: escala_tamano es la calibración de detecciones a distancias conocidas que pide el enunciado (3.3) y no necesita reentrenar. v_max 0,25: el guía real no pasa de 0,22 m/s (robot_guia) y el de sim de ~0,24 (p95). k_cerca: el castigo por estar cerca era débil (-0,17 a d = 0,25 m); ahora avanzar cerca cuesta hasta -1 por paso y pararse, 0. Aleatorizar ±20 %: margen para el error de la calibración real.
+    - Efecto: cambian la recompensa y la escala de la acción -> sac_s3 (entrenar desde cero, sin el buffer de s1/s2, que tiene recompensas de otra definición). Las políticas anteriores se pueden probar en real con el tamaño ya corregido; con v_max 0,25 van un 17 % más despacio que como se entrenaron (declararlo). Probado sin ROS: tamaño 0,26 -> 0,525 con perfil_real; recompensa cerca -1,00 con a0 = +1 y 0 con a0 = -1 a d = 0,25 m; factor del episodio solo con aleatorizar en sim.

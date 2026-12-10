@@ -42,7 +42,7 @@
     "escala_curvatura_1m": 3.0
   },
   "guia": {
-    "_origen": "detector propio p3_detector.py (CNN) entrenado en sim sin pelota; sin recalibrar en real",
+    "_origen": "detector propio p3_detector.py (CNN) entrenado en sim sin pelota; tamaño recalibrado en real con escala_tamano (CAMBIOS 41)",
     "modelo": "p3_modelos/detector_guia.pt",
     "confianza_min": 0.5,
     "ancho_ref_px": 480,
@@ -50,18 +50,20 @@
     "fuente": "propio",
     "_fuente": "'propio' = CNN p3_detector.py sobre image_raw; 'detected_object' = detección del puente (variante)",
     "borrar_pelota": false,
-    "edad_max_deteccion_s": 0.5
+    "edad_max_deteccion_s": 0.5,
+    "escala_tamano": 2.02,
+    "_escala_tamano": "adimensional: tamaño de la observación = alto_caja / alto_imagen x escala_tamano. Calibración lab1 (p3_datos/real/lab1/guia, 07/12/2026) con la CNN: real alto = 0,119 / r y sim alto = 0,240 / r (r = distancia cámara del seguidor - trasera del guía, m; sim: d_centros - 0,10; real: distancia de la cinta + 0,07, rmse 0,017 y 0,042). Factor 0,240 / 0,119 = 2,02: el guía real se ve la mitad de grande. CAMBIOS 41"
   },
   "politica": {
     "modelo": "p3_modelos/politica_sac_s2.zip",
     "_modelo": "sac_s2 pendiente de evaluación en sim (C4). Cambiar si el criterio no se cumple",
-    "v_max_ms": 0.3,
+    "v_max_ms": 0.25,
     "w_max_rads": 1.0,
     "escala_v": 1.52,
     "escala_w": 1.53,
     "_escalas": "velocidad real / velocidad pedida en cmd_vel. PROVISIONAL, de lab1 (09/12/2026): v = media de 1,67 / 1,50 / 1,40 (rectas 0,05 / 0,10 / 0,15 m/s); w = 1,53 (giros de 1,0 rad/s, los de 0,5 rad/s dieron 1,98 y no son consistentes). Sin medidas a 0,20 m/s. Se divide la acción por la escala antes de publicar. Sustituir por la sesión motores_10dic cuando exista",
     "periodo_control_s": 0.2,
-    "_limites": "v en [0, v_max_ms] m/s y w en [-w_max_rads, w_max_rads] rad/s REALES; el guía va a 0,065-0,225 m/s (CAMBIOS 10)"
+    "_limites": "v en [0, v_max_ms] m/s y w en [-w_max_rads, w_max_rads] rad/s REALES; el guía va a 0,065-0,225 m/s en sim (CAMBIOS 10) y a 0,05-0,22 m/s el guía real (robot_guia/guia_robobo.py). v_max_ms 0,30 -> 0,25 (CAMBIOS 41)"
   },
   "seguridad": {
     "tiempo_max_sin_carril_s": 1.0,

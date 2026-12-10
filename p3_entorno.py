@@ -19,7 +19,9 @@ OBSERVACIÓN (Box float32, 11 componentes, normalizada)
     0  guia_visible      {0, 1}  confianza del detector >= guia.confianza_min
     1  guia_posx         [-1, 1] centro de la caja: -1 borde izquierdo, +1 derecho
                                  (imagen corregida de espejo); 0 si no se ve
-    2  guia_tamano       [0, 1]  alto de la caja / alto de la imagen; 0 si no se ve
+    2  guia_tamano       [0, 1]  alto de la caja / alto de la imagen x guia.escala_tamano
+                                 (real: la CNN ve al guía ~2 veces más pequeño que en sim a la
+                                 misma distancia, CAMBIOS 41); 0 si no se ve
     3  guia_posx_ult     [-1, 1] último guia_posx visto (hacia dónde se fue)
     4  guia_t_sin_ver    [0, 1]  s desde la última detección / seguridad.tiempo_max_sin_guia_s
     5  carril_desp       [-1, 1] desplazamiento / carril.escala_desplazamiento_m
@@ -44,6 +46,8 @@ permite la información privilegiada del simulador en simulación; nunca entra
 en la observación). Coeficientes en la sección "recompensa" del perfil.
     separacion  +w_banda si d en banda_m; si no, -k_sep * min(excursión / 0,3 m, 1)
     carril      -k_carril * min(|e| / semiancho_carril_m, 1,5)
+    cerca       -k_cerca * v / v_max si d < banda_m[0] (avanzar estando demasiado cerca:
+                enseña a detenerse cuando el guía para; CAMBIOS 41)
     vista       +r_vista si el detector ve al guía
     suavidad    -k_dgiro * |a1 - a1_prev|
     terminal    -r_choque (d < colision_m), -r_salida (|e| > salida_m),
@@ -244,8 +248,13 @@ class RoboboP3Env(gym.Env):
     metadata: ClassVar[dict] = {'render_modes': []}
 
     def __init__(self, perfil='perfil_sim.json', pasos_max=None, registro=None,
-                 config_guia='C4', verbose=False, terminaciones=None):
+                 config_guia='C4', verbose=False, terminaciones=None, aleatorizar=False):
         super().__init__()
+        # aleatorizar: solo al ENTRENAR en sim. Cada episodio multiplica el tamaño
+        # aparente del guía por un factor de guia.aleatorizar_escala_tamano (perfil),
+        # para que la política tolere el error de calibración del tamaño en real.
+        self.aleatorizar = aleatorizar
+        self._escala_ep = 1.0
         # Causas que terminan el episodio (sim). None = todas (entrenamiento). El
         # evaluador pasa solo las que impiden seguir (perdido, fuera de calzada)
         # para contar contactos y salidas de carril dentro de un mismo recorrido.
@@ -395,7 +404,8 @@ class RoboboP3Env(gym.Env):
             self._t_carril = ahora
         obs = [float(g['visible']),
                self._posx_ult if g['visible'] else 0.0,
-               float(np.clip(g['alto'], 0, 1)) if g['visible'] else 0.0,
+               float(np.clip(g['alto'] * self.p['guia'].get('escala_tamano', 1.0) * self._escala_ep,
+                             0, 1)) if g['visible'] else 0.0,
                self._posx_ult,
                float(np.clip(t_sin / seg['tiempo_max_sin_guia_s'], 0, 1)),
                float(np.clip(car['desplazamiento_m'] / cr['escala_desplazamiento_m'], -1, 1)) if valido else 0.0,
@@ -414,6 +424,8 @@ class RoboboP3Env(gym.Env):
              'carril': -r['k_carril'] * min(abs(e) / r['semiancho_carril_m'], 1.5),
              # castigo plano por paso fuera del carril (CAMBIOS 37), además del lineal
              'fuera_carril': -r['r_fuera_carril'] if abs(e) > r['semiancho_carril_m'] else 0.0,
+             # avanzar más cerca que la banda: castigo proporcional a v (a0 = -1 -> v = 0)
+             'cerca': -r.get('k_cerca', 0.0) * (float(a[0]) + 1.0) / 2.0 if d < lo else 0.0,
              'vista': r['r_vista'] if g['visible'] else 0.0,
              'suavidad': -r['k_dgiro'] * abs(float(a[1]) - float(a_prev[1]))}
         fin = None
@@ -443,6 +455,9 @@ class RoboboP3Env(gym.Env):
             input('Coloca el seguidor detrás del guía, en su carril, y pulsa Enter... ')
         self._episodio += 1
         self._paso = 0
+        rango = self.p['guia'].get('aleatorizar_escala_tamano')
+        self._escala_ep = (float(self.np_random.uniform(*rango))
+                           if self.aleatorizar and self.sim and rango else 1.0)
         self._a_prev = np.zeros(2, dtype=np.float32)
         self._posx_ult = 0.0
         ahora = time.time()

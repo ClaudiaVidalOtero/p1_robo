@@ -56,7 +56,8 @@ HIPER_SAC = {
 def crear_env(args, etiqueta, registro=True):
     ruta = os.path.join(RUTA_LOGS, f'pasos_{etiqueta}.csv') if registro else None
     return RoboboP3Env(args.perfil, pasos_max=args.pasos_max, registro=ruta,
-                       config_guia=args.config_guia, verbose=args.detalle)
+                       config_guia=args.config_guia, verbose=args.detalle,
+                       aleatorizar=args.modo == 'entrenar')   # aleatorización solo al entrenar
 
 
 def resumen_episodios(env, politica, n, titulo):

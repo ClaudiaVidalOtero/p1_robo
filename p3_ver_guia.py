@@ -115,6 +115,7 @@ def main():
 
     perfil = cargar_perfil(a.perfil)
     cam, g = perfil['camara'], perfil['guia']
+    esc_tam = g.get('escala_tamano', 1.0)     # tamaño como lo ve la política (CAMBIOS 41)
     espejo = bool(cam.get('espejo', False))
     signo = -1.0 if espejo else 1.0
     propio = GuiaPropio(perfil)
@@ -175,7 +176,7 @@ def main():
             h, w = vista.shape[:2]
             vista = cv2.resize(vista, (a.ancho, int(h * a.ancho / w)))
             texto(vista, f'CNN propia: {"SI" if p["visible"] else "no"}  conf {p["conf"]:.2f}  '
-                         f'posx {posx_p:+.2f}  tam {p["alto"]:.2f}  ({tasa_p:.0f}% en {VENTANA_TASA_S:.0f} s)',
+                         f'posx {posx_p:+.2f}  tam {min(p["alto"] * esc_tam, 1):.2f}  ({tasa_p:.0f}% en {VENTANA_TASA_S:.0f} s)',
                   22, VERDE)
             if d is not None:
                 posx_d = signo * (d.x / img.shape[1] - 0.5) * 2
@@ -190,7 +191,7 @@ def main():
 
             if ahora - t_print > 1.0:
                 print(f'CNN {"SI" if p["visible"] else "no"} conf {p["conf"]:.2f} posx {posx_p:+.2f} '
-                      f'tam {p["alto"]:.2f} ({tasa_p:3.0f}%)  |  detected_object '
+                      f'tam {min(p["alto"] * esc_tam, 1):.2f} ({tasa_p:3.0f}%)  |  detected_object '
                       f'{"SI" if d_vis else "no"} ({tasa_d:3.0f}%)')
                 t_print = ahora
 
