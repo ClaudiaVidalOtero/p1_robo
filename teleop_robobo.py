@@ -20,9 +20,9 @@ Después:
       muestra al arrancar. El móvil y el portátil tienen que estar en la misma
       red wifi (la del robot sirve).
 
-La página principal tiene dos botones: mantener pulsado el izquierdo avanza girando
-a la izquierda, el derecho avanza girando a la derecha, y los dos a la vez avanza
-recto. Al soltar, se para. En el portátil hacen lo mismo las flechas izquierda y
+La página principal tiene tres botones: mantener pulsado Delante avanza recto, el
+izquierdo avanza girando a la izquierda, el derecho avanza girando a la derecha, y
+los dos de abajo a la vez también avanzan recto. Al soltar, se para. En el portátil hacen lo mismo las flechas izquierda y
 derecha (o A y D); la flecha arriba (o W) avanza recto.
 En http://.../joystick hay un control completo con joystick (también marcha atrás
 y giro sobre sí mismo).
@@ -178,30 +178,33 @@ footer a { color:var(--suave); }
 <img id="video" alt="cámara del robot">
 <div id="accion">Mantén pulsado un botón para avanzar</div>
 <div class="botones">
+  <button class="boton" id="del" style="grid-column:1/-1"><span>&#8593;</span>Delante</button>
   <button class="boton" id="izq"><span>&#8630;</span>Izquierda</button>
   <button class="boton" id="der"><span>&#8631;</span>Derecha</button>
 </div>
 <div class="fila"><label for="vel">Velocidad</label><input id="vel" type="range" min="10" max="80" value="30"><output id="vel-v">30</output></div>
 <div class="fila"><label for="curva">Giro</label><input id="curva" type="range" min="10" max="100" value="60"><output id="curva-v">60 %</output></div>
 <div class="fila" id="fila-tilt"><label for="tilt">Cámara</label><input id="tilt" type="range" min="5" max="105" value="75"><output id="tilt-v">75°</output></div>
-<footer>Los dos a la vez: recto. Al soltar, se para. Portátil: flechas ← → (↑ recto).
+<footer>Delante (o los dos de abajo a la vez): recto. Al soltar, se para. Portátil: flechas ← → (↑ recto).
   · <a href="/joystick">control con joystick</a></footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const pulsado = {izq:false, der:false};
+const pulsado = {izq:false, der:false, del:false};
 function enviar(ruta) { return fetch(ruta, {cache:'no-store'}).catch(() => { $('estado').textContent = 'sin conexión con el portátil'; }); }
+// Recto: botón Delante, o Izquierda y Derecha a la vez.
+const recto = () => pulsado.del || (pulsado.izq && pulsado.der);
+const alguno = () => pulsado.izq || pulsado.der || pulsado.del;
 
 function actualizar() {
-  $('izq').classList.toggle('activo', pulsado.izq);
-  $('der').classList.toggle('activo', pulsado.der);
-  $('accion').textContent = pulsado.izq && pulsado.der ? 'Recto'
+  for (const b of ['izq', 'der', 'del']) $(b).classList.toggle('activo', pulsado[b]);
+  $('accion').textContent = recto() ? 'Recto'
     : pulsado.izq ? 'Girando a la izquierda' : pulsado.der ? 'Girando a la derecha'
     : 'Mantén pulsado un botón para avanzar';
-  if (!pulsado.izq && !pulsado.der) enviar('/parar');
+  if (!alguno()) enviar('/parar');
 }
-// Cada botón sigue su propio dedo, así se pueden pulsar los dos a la vez.
-for (const lado of ['izq', 'der']) {
+// Cada botón sigue su propio dedo, así se pueden pulsar varios a la vez.
+for (const lado of ['izq', 'der', 'del']) {
   const b = $(lado);
   b.addEventListener('pointerdown', ev => {
     try { b.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -212,12 +215,12 @@ for (const lado of ['izq', 'der']) {
 }
 // Teclado del portátil
 const TECLAS = {ArrowLeft:['izq'], a:['izq'], A:['izq'], ArrowRight:['der'], d:['der'], D:['der'],
-                ArrowUp:['izq','der'], w:['izq','der'], W:['izq','der']};
+                ArrowUp:['del'], w:['del'], W:['del']};
 addEventListener('keydown', ev => { const t = TECLAS[ev.key]; if (!t) return;
   ev.preventDefault(); if (ev.repeat) return; t.forEach(l => pulsado[l] = true); actualizar(); });
 addEventListener('keyup', ev => { const t = TECLAS[ev.key]; if (!t) return;
   t.forEach(l => pulsado[l] = false); actualizar(); });
-addEventListener('blur', () => { pulsado.izq = pulsado.der = false; actualizar(); });
+addEventListener('blur', () => { pulsado.izq = pulsado.der = pulsado.del = false; actualizar(); });
 
 $('vel').oninput = () => { $('vel-v').textContent = $('vel').value; };
 $('curva').oninput = () => { $('curva-v').textContent = $('curva').value + ' %'; };
@@ -226,11 +229,11 @@ $('tilt').onchange = () => enviar('/tilt?g=' + $('tilt').value);
 
 // Mientras haya un botón pulsado se repite la orden; si deja de llegar, el robot se para solo.
 setInterval(() => {
-  if (!pulsado.izq && !pulsado.der) return;
+  if (!alguno()) return;
   const v = +$('vel').value, k = +$('curva').value / 100;
-  let izq = v, der = v;                       // los dos: recto
-  if (pulsado.izq && !pulsado.der) izq = v * (1 - k);   // frena la rueda de dentro
-  if (pulsado.der && !pulsado.izq) der = v * (1 - k);
+  let izq = v, der = v;                       // Delante, o los dos: recto
+  if (!recto() && pulsado.izq) izq = v * (1 - k);   // frena la rueda de dentro
+  if (!recto() && pulsado.der) der = v * (1 - k);
   enviar('/mover?izq=' + Math.round(izq) + '&der=' + Math.round(der));
 }, 150);
 

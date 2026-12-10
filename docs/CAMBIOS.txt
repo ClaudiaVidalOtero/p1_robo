@@ -986,3 +986,8 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
     - Escalas de motor de la calibración lab1 (09/12): escala_v 1,52 (media de 1,67 / 1,50 / 1,40), escala_w 1,53 (giros de 1,0 rad/s). Sustituir por motores_10dic cuando exista.
     - Política: p3_modelos/politica_sac_s2.zip, pendiente de evaluación en sim.
     - Pendiente de verificar en el robot: espejo (copiado de sim) y pitch_grados (no medido).
+
+39. teleop_robobo.py: botón "Delante", 10/12/2026
+    - Qué: la página principal (/) tiene un botón "Delante" en la fila de arriba (Izquierda y Derecha debajo). Mantenerlo pulsado avanza recto a la velocidad del deslizador; al soltar, se para. La flecha arriba / W pasan a usar este botón. Izquierda + Derecha a la vez siguen avanzando recto.
+    - Por qué: mover el guía real en recta con un solo dedo desde el móvil durante las pruebas en la RoboboCity.
+    - Efecto: solo el control remoto del guía (script del profesorado, ahora modificado). Ninguno sobre el entorno, la percepción ni la política. Probado con --simulado: Delante -> ruedas 30/30; al soltar -> parar.
