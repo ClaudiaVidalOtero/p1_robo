@@ -47,7 +47,8 @@
     "_normalizacion": "posx = (cu - 0,5) * 2 en [-1, 1], con signo corregido de espejo; tamaño = alto_caja / alto_imagen en [0, 1]; sin detección: posx = tamaño = 0 y visible = 0",
     "fuente": "propio",
     "_fuente": "'propio' = CNN p3_detector.py sobre image_raw; 'detected_object' = detección del puente (variante)",
-    "borrar_pelota": true,
+    "borrar_pelota": false,
+    "_borrar_pelota": "false: la pelota se ha quitado de la escena de RoboboSim (CAMBIOS 32). Con true, mascara_pelota (umbral HSV de verde, sin forma ni tamaño) borraría cualquier verde de la ciudad",
     "edad_max_deteccion_s": 0.5
   },
   "politica": {
@@ -90,7 +91,9 @@
     "w_banda": 1.0,
     "k_sep": 1.0,
     "semiancho_carril_m": 0.13,
-    "k_carril": 1.0,
+    "k_carril": 2.0,
+    "r_fuera_carril": 0.5,
+    "_r_fuera_carril": "castigo plano por paso con |e| > semiancho_carril_m (unidades: puntos/paso); CAMBIOS 37",
     "r_vista": 0.2,
     "k_dgiro": 0.2,
     "colision_m": 0.2,

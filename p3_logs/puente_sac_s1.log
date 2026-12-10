@@ -1,0 +1,40 @@
+[INFO] [1796858666.380056477] [robobo_container]: Namespace: /robobo/robot_0/base
+[INFO] [1796858666.382158534] [robobo_container]: Connecting to Robobo...
+[INFO] [1796858666.538080749] [battery_node]: BatteryNode started
+[INFO] [1796858666.545960484] [camera_node]: CameraNode initialized
+[INFO] [1796858667.051916598] [sim_node]: Connected to RoboboSim at host.docker.internal:50505
+[INFO] [1796858667.060366013] [sim_node]: SimNode started for robot_0 (id=0) on /robobo/robot_0/sim
+[INFO] [1796858667.547855138] [camera_node]: Starting camera stream...
+[INFO] [1796858667.553412537] [camera_node]: Video stream connected
+[WARN] [1796900933.430091003] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900938.454614850] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900943.476243779] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900948.482745148] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900953.502287800] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900958.541792796] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900963.625080042] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900968.627503477] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900973.633657672] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900978.738568750] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900983.825391528] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900988.845650492] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900993.850306486] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796900998.948287515] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901004.050020868] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901009.140529758] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901014.225990795] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901019.321253202] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901024.413014856] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901029.421322805] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901034.480476352] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901039.579433379] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901044.680684319] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901049.681892922] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901054.778270466] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901059.876591157] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901064.973176479] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901070.072737562] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901075.078197013] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901080.081991636] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901085.096040777] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable
+[WARN] [1796901090.114890996] [camera_node]: Could not fetch camera frame: 'NoneType' object is not subscriptable

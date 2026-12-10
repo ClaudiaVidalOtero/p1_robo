@@ -895,3 +895,86 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
             conservan.
   - Por qué: decisión del grupo: los ángulos se colocan girando el robot a mano.
   - Efecto: ninguno sobre el entorno, la percepción ni la política.
+
+-----------------------------------------------------------------
+[2026-12-09] 32. Pelota verde quitada de la escena de RoboboSim: borrar_pelota = false
+-----------------------------------------------------------------
+  - Qué:    El equipo ha quitado la pelota verde del guía en la escena de RoboboSim
+            (Follow City). perfil_sim.json: guia.borrar_pelota true -> false.
+  - Por qué: con borrar_pelota = true, p3_etiquetar.mascara_pelota (umbral HSV de verde,
+            sin forma ni tamaño) inpaintaría cualquier píxel verde de la ciudad antes
+            del detector, que es distinto de lo que ve el robot real. Con la pelota
+            fuera de la escena el borrado ya no tiene objeto.
+  - Efecto: la imagen que recibe el detector en sim ya no se modifica. El detector se
+            entrenó con pelota inpaintada (CAMBIOS 15-18): hay que comprobar su
+            confianza y su caja sin pelota a 0,25 / 0,35 / 0,50 m antes de confiar en
+            sac_s1. Pendiente de hacer con el simulador levantado.
+
+-----------------------------------------------------------------
+[2026-12-10] 33. Prueba de deriva sin política (p3_deriva.py, nuevo)
+-----------------------------------------------------------------
+  - Qué:    p3_deriva.py (solo simulación): envía v constante con w = 0 a 0,10 y
+            0,20 m/s y mide con la pose real del seguidor (sim/pose) la deriva de
+            rumbo (deg/s), la desviación lateral del punto final y la v medida
+            frente a la consigna. Salida: p3_logs/deriva_<etiqueta>.csv y
+            _resumen.csv. No modifica entorno, percepción ni política.
+  - Por qué: separar el sesgo de giro que aparece en sac_s1 (w medio +0,05 rad/s,
+            error lateral medio hacia la izquierda) entre motores (mecánico) y
+            política/percepción. Si w = 0 ya deriva, la causa es mecánica.
+  - Efecto: ninguno sobre el entorno ni la política.
+
+-----------------------------------------------------------------
+[2026-12-10] 34. p3_deriva.py: punto de inicio concreto (--x --z --rumbo)
+-----------------------------------------------------------------
+  - Qué:    p3_deriva.py acepta --x --z --rumbo (mm y grados): tras cada reinicio
+            teletransporta el seguidor con robobosim (setRobotLocation, como
+            p3_calibrar_guia.py); la altura y se lee de sim/robot_location.
+  - Por qué: la primera prueba chocó siempre con el mismo punto fijo ~0,5 m después
+            del inicio (CAMBIOS 33). Un punto de inicio elegido en un tramo recto libre
+            (x ~1590, z entre -1300 y -600 mm, rumbo 0; datos de sac_s1 sin contacto)
+            evita ese choque.
+  - Efecto: ninguno sobre el entorno ni la política.
+
+-----------------------------------------------------------------
+[2026-12-10] 35. p3_deriva.py sin guía: reinicio solo de la escena
+-----------------------------------------------------------------
+  - Qué:    p3_deriva.py ya no llama a env.reset() (que espera la pose del guía y
+            falla a los 5 s sin guía). Reinicia la escena con _reiniciar_escena() y
+            espera la pose del seguidor (sim/robot_location).
+  - Por qué: la prueba de deriva se hace con la escena despejada, sin guía. Con el
+            guía presente, la primera prueba chocó con él (está ~1 m delante del
+            seguidor al reiniciar), no con un obstáculo fijo.
+  - Efecto: ninguno sobre el entorno ni la política. --x --z --rumbo siguen siendo
+            opcionales.
+
+-----------------------------------------------------------------
+[2026-12-10] 36. p3_deriva.py: tramo útil y --recalcular
+-----------------------------------------------------------------
+  - Qué:    * El resumen solo usa el tramo en movimiento: corta cuando la velocidad
+              baja de 0,05 m/s (choque o final de la recta). tramo_util_s y
+              tramo_total_s quedan en el resumen.
+            * --recalcular CSV rehace el resumen de una prueba guardada SIN simulador.
+              p3_entorno (ROS) se importa solo cuando hace falta el simulador.
+  - Por qué: la prueba libre (deriva_s1_libre) acababa en una pared a ~1,9 m y el
+            resumen promediaba también el golpe y los segundos parado (deriva falsa
+            de +0,31 y −0,24 deg/s y velocidad 0,177 m/s en ambos casos).
+            Recalculado: rumbo 0,0 durante todo el tramo útil; velocidad 1,9 x cmd.
+  - Efecto: ninguno sobre el entorno ni la política. Sobrescrito
+            p3_logs/deriva_s1_libre_resumen.csv con el cálculo corregido.
+            deriva_s1 (con el guía, CAMBIOS 33) no se recalculó.
+
+-----------------------------------------------------------------
+[2026-12-10] 37. Recompensa: castigo de carril más fuerte (preparación de sac_s2)
+-----------------------------------------------------------------
+  - Qué:    perfil_sim.json -> recompensa: k_carril 1.0 -> 2.0; nuevo r_fuera_carril
+            = 0.5 (puntos por paso). p3_entorno._recompensa: nuevo término
+            'fuera_carril' = -r_fuera_carril si |e| > semiancho_carril_m (0,13 m),
+            0 en otro caso. Se suma al término lineal 'carril'. Los terminales
+            (colisión, fuera de calzada, perdido) no cambian.
+  - Por qué: en sac_s1 el robot sale del carril unas 2 veces por recorrido (CAMBIOS
+            33-36 y análisis de la evaluación): el castigo lineal en el borde era solo
+            -1 por paso frente a +1 de la banda. Con el cambio, un paso fuera del carril
+            dentro de la banda pasa de 0 a -1,5 puntos.
+  - Efecto: cambia la política que se entrene a partir de ahora (sac_s2). sac_s1 y
+            sac_s0 se evalúan con la recompensa que tenían (no se reescriben). Hay que
+            comprobar que no se pare demasiado (parada operativa y carreras completadas).

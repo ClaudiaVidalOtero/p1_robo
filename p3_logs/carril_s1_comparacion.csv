@@ -1,0 +1,2 @@
+config,x_min_m,x_ref_m,factor_una_linea,imagenes,pct_0_lineas,pct_1_linea,pct_2_lineas,validez_media,pct_validas,n_con_verdad,error_desp_mediana_cm,error_desp_p90_cm,error_ang_mediana_grados,error_ang_p90_grados
+actual,0.33,0.4,0.8,900,12.6,39.9,47.6,0.371,60.2,502,1.46,4.16,3.83,9.33

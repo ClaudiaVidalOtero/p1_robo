@@ -412,6 +412,8 @@ class RoboboP3Env(gym.Env):
         exc = max(lo - d, d - hi, 0.0)
         t = {'separacion': r['w_banda'] if exc == 0 else -r['k_sep'] * min(exc / 0.3, 1.0),
              'carril': -r['k_carril'] * min(abs(e) / r['semiancho_carril_m'], 1.5),
+             # castigo plano por paso fuera del carril (CAMBIOS 37), además del lineal
+             'fuera_carril': -r['r_fuera_carril'] if abs(e) > r['semiancho_carril_m'] else 0.0,
              'vista': r['r_vista'] if g['visible'] else 0.0,
              'suavidad': -r['k_dgiro'] * abs(float(a[1]) - float(a_prev[1]))}
         fin = None

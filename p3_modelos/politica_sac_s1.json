@@ -1,0 +1,27 @@
+{
+  "algoritmo": "SAC",
+  "hiperparametros": {
+    "learning_rate": 0.0003,
+    "buffer_size": 100000,
+    "learning_starts": 1000,
+    "batch_size": 256,
+    "tau": 0.005,
+    "gamma": 0.99,
+    "train_freq": 1,
+    "gradient_steps": 1,
+    "ent_coef": "auto",
+    "policy_kwargs": {
+      "net_arch": [
+        256,
+        256
+      ],
+      "use_sde": false
+    }
+  },
+  "semilla": 1,
+  "perfil": "perfil_sim.json",
+  "config_guia": "C4",
+  "pasos": 30000,
+  "pasos_max_episodio": null,
+  "continuar": null
+}

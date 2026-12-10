@@ -1,0 +1,20 @@
+[INFO] [1796835749.021219411] [robobo_container]: Namespace: /robobo/robot_0/base
+[INFO] [1796835749.022525462] [robobo_container]: Connecting to Robobo...
+[INFO] [1796835749.210346462] [battery_node]: BatteryNode started
+[INFO] [1796835749.219822707] [camera_node]: CameraNode initialized
+[INFO] [1796835749.729341595] [sim_node]: Connected to RoboboSim at host.docker.internal:50505
+[INFO] [1796835749.740239072] [sim_node]: SimNode started for robot_0 (id=0) on /robobo/robot_0/sim
+[INFO] [1796835750.220335783] [camera_node]: Starting camera stream...
+[INFO] [1796835750.226920224] [camera_node]: Video stream connected
+[INFO] [1796858660.678379922] [robobo_base_node]: Disconnecting from Robobo
+Failed to publish log message to rosout: publisher's context is invalid, at ./src/rcl/publisher.c:423
+Connecting
+wait
+### connection established ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+
+Error: Establish connection before sending a message
+[ros2run]: Process exited with failure 1
