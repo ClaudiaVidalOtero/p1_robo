@@ -1014,3 +1014,13 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
     - Qué: callback ResumenEpisodio (crear_callback_resumen), junto al de copias. Al terminar cada episodio imprime: nº de episodio, pasos totales, minutos, recompensa y media de los últimos 20, pasos del episodio, desenlace, % de pasos en la banda de separación, % en el carril (|e| <= semiancho_carril_m), contactos (entradas en d < colision_m), % en parada operativa y v media (m/s). Usa la verdad del terreno del info de cada paso (solo sim) y los umbrales de perfil.recompensa.
     - Por qué: hasta ahora solo se veía el reinicio de la escena; así se sigue el aprendizaje (y si se para con el guía) sin abrir el CSV del monitor.
     - Efecto: ninguno sobre el entrenamiento, la política ni los registros. Probado sin simulador con SAC y un entorno falso: una línea por episodio, contacto y desenlace 'colision' detectados.
+
+43. sac_s3 descartado; perfil_real.json con sac_s1, 11/12/2026
+    - Resultado de sac_s3 (30000 pasos, CAMBIOS 41): últimos ~30 episodios con recompensa media 0, 7/29 completados y 6 colisiones, frente a sac_s1 con +213, 22/26 completados y 0 colisiones en el mismo tramo (monitor_sac_s1 / monitor_sac_s3). Hipótesis: con la aleatorización de la escala del tamaño (±20 %) el tamaño deja de indicar la distancia (es la única pista de separación) y la política se acerca de más; no se ha aislado (habría que entrenar sin aleatorizar).
+    - Qué: perfil_real.json -> politica.modelo = p3_modelos/politica_sac_s1.zip (antes sac_s2, sin evaluar). Se mantienen escala_tamano 2,02 y v_max 0,25.
+    - Efecto: en real, sac_s1 con el tamaño calibrado. Resultado negativo de sac_s3 para la memoria (comparar curvas).
+
+44. p3_ver_camara.py compatible con versiones antiguas de robobopy_videostream, 11/12/2026
+    - Qué: nueva función leer_imagen(): llama a get_image(timeout=0,05) y, si la librería no acepta timeout (TypeError, versión del contenedor), a get_image() sin él. Una imagen con el mismo frame_id que la anterior no se cuenta como nueva.
+    - Por qué: en el contenedor el visor fallaba al leer la primera imagen ("get_image() got an unexpected keyword argument 'timeout'"); en Windows está la 1.2.0, que sí lo acepta.
+    - Efecto: solo el visor de cámara. Probado sin robot con las dos firmas y sin imágenes.

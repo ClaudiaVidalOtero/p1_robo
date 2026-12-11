@@ -59,6 +59,24 @@ CAMPOS = ['t_pc_s', 't_movil_ms', 'frame_id', 'tilt_grados', 'pan_grados',
           'toma', 'archivo', 'ancho_px', 'alto_px']
 
 
+def leer_imagen(video, ultimo_id):
+    """(img o None si no hay imagen NUEVA, t_movil, frame_id), con cualquier versión
+    de robobopy_videostream: las nuevas (1.2) esperan con get_image(timeout); las
+    antiguas no aceptan timeout y devuelven al momento la última imagen recibida,
+    así que la misma imagen se reconoce por su frame_id y no se cuenta dos veces."""
+    try:
+        res = video.socket.get_image(timeout=0.05)
+    except TypeError:                                  # versión antigua: sin timeout
+        res = video.socket.get_image()
+        time.sleep(0.02)                               # no girar en vacío
+    if res is None or len(res) < 5 or res[1] is None:
+        return None, 0, ultimo_id
+    img, t_movil, frame_id = res[1], res[2], res[4]
+    if frame_id and frame_id == ultimo_id:             # repetida (versión antigua)
+        return None, t_movil, frame_id
+    return img, t_movil, frame_id
+
+
 def texto(img, linea, y, color=(255, 255, 255)):
     """Texto legible sobre cualquier fondo (contorno negro)."""
     cv2.putText(img, linea, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 4)
@@ -159,12 +177,13 @@ def main():
     t_reintento = time.monotonic()
     t_ultima_grabada = 0.0
     fps, n_recibidas = 0.0, 0
+    ultimo_id = None                  # frame_id de la última imagen (para no repetirla)
     grabando, toma = False, None
     try:
         while True:
             # Espera corta: la ventana sigue respondiendo aunque el móvil no emita.
-            res = video.socket.get_image(timeout=0.05)
-            img, t_movil, frame_id = res[1], res[2], res[4]
+            img, t_movil, frame_id = leer_imagen(video, ultimo_id)
+            ultimo_id = frame_id
             ahora = time.monotonic()
             if img is not None:
                 meta_ultima = (t_movil, frame_id)        # para la foto suelta (c)

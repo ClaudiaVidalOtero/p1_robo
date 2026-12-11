@@ -55,8 +55,8 @@
     "_escala_tamano": "adimensional: tamaño de la observación = alto_caja / alto_imagen x escala_tamano. Calibración lab1 (p3_datos/real/lab1/guia, 07/12/2026) con la CNN: real alto = 0,119 / r y sim alto = 0,240 / r (r = distancia cámara del seguidor - trasera del guía, m; sim: d_centros - 0,10; real: distancia de la cinta + 0,07, rmse 0,017 y 0,042). Factor 0,240 / 0,119 = 2,02: el guía real se ve la mitad de grande. CAMBIOS 41"
   },
   "politica": {
-    "modelo": "p3_modelos/politica_sac_s2.zip",
-    "_modelo": "sac_s2 pendiente de evaluación en sim (C4). Cambiar si el criterio no se cumple",
+    "modelo": "p3_modelos/politica_sac_s1.zip",
+    "_modelo": "sac_s1: en sim C4 5/5 recorridos, 0 contactos, 24/31 paradas superadas (eval_metricas_sac_s1). sac_s3 (CAMBIOS 41) aprendió peor (7/29 completados y 6 colisiones en los últimos episodios): descartado. sac_s1 se entrenó con v_max 0,30; aquí va con 0,25 (17 % más lento, declararlo)",
     "v_max_ms": 0.25,
     "w_max_rads": 1.0,
     "escala_v": 1.52,
