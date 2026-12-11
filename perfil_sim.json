@@ -52,8 +52,8 @@
     "edad_max_deteccion_s": 0.5,
     "escala_tamano": 1.0,
     "_escala_tamano": "adimensional: tamaño de la observación = alto_caja / alto_imagen x escala_tamano (sim = referencia, 1,0)",
-    "aleatorizar_escala_tamano": [0.8, 1.2],
-    "_aleatorizar_escala_tamano": "adimensional: SOLO al entrenar (p3_entrenar.py entrenar), un factor al azar por episodio en este rango multiplica el tamaño: tolerancia al error de calibración del tamaño en real. CAMBIOS 41"
+    "aleatorizar_escala_tamano": null,
+    "_aleatorizar_escala_tamano": "adimensional: SOLO al entrenar (p3_entrenar.py entrenar), un factor al azar por episodio en este rango multiplica el tamaño: tolerancia al error de calibración del tamaño en real. null = sin aleatorizar. sac_s3 se entrenó con [0.8, 1.2] (CAMBIOS 41); desde sac_s4, null: con ruido en el tamaño (única pista de distancia) sac_s3 no frenaba con el guía delante (CAMBIOS 46)"
   },
   "politica": {
     "modelo": "p3_modelos/politica_sac.zip",
@@ -98,12 +98,13 @@
     "k_carril": 2.0,
     "r_fuera_carril": 0.5,
     "_r_fuera_carril": "castigo plano por paso con |e| > semiancho_carril_m (unidades: puntos/paso); CAMBIOS 37",
-    "k_cerca": 1.0,
-    "_k_cerca": "puntos/paso: castigo -k_cerca * v / v_max si d < banda_m[0] (avanzar demasiado cerca del guía; enseña a pararse con él). CAMBIOS 41",
+    "k_cerca": 3.0,
+    "_k_cerca": "puntos/paso: castigo -k_cerca * v / v_max si d < banda_m[0] (avanzar demasiado cerca del guía; enseña a pararse con él). sac_s3: 1,0 (CAMBIOS 41); desde sac_s4: 3,0 (CAMBIOS 46)",
     "r_vista": 0.2,
     "k_dgiro": 0.2,
     "colision_m": 0.2,
-    "r_choque": 20.0,
+    "r_choque": 40.0,
+    "_r_choque": "puntos: castigo terminal si d < colision_m. Hasta sac_s3: 20; desde sac_s4: 40 (CAMBIOS 46)",
     "salida_m": 0.25,
     "r_salida": 10.0,
     "perdido_m": 1.5,

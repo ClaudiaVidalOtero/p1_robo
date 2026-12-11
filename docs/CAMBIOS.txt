@@ -1024,3 +1024,9 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
     - Qué: nueva función leer_imagen(): llama a get_image(timeout=0,05) y, si la librería no acepta timeout (TypeError, versión del contenedor), a get_image() sin él. Una imagen con el mismo frame_id que la anterior no se cuenta como nueva.
     - Por qué: en el contenedor el visor fallaba al leer la primera imagen ("get_image() got an unexpected keyword argument 'timeout'"); en Windows está la 1.2.0, que sí lo acepta.
     - Efecto: solo el visor de cámara. Probado sin robot con las dos firmas y sin imágenes.
+
+46. sac_s4: afinado de sac_s3 para que frene con el guía delante, 11/12/2026
+    - Problema (real_s3, 11/12 12:15): sac_s3 sigue bien el carril pero choca con el guía. Con el guía pegado a la cámara (tamaño >= 0,85) sigue a 0,109 m/s de media y avanza el 62 % de los pasos; sac_s1 en la misma situación va a 0,019 m/s (real_s1_tam). En su entrenamiento en sim también: con d < 0,30 m seguía a 0,10 m/s y acabó 17 episodios en colisión.
+    - Hipótesis: la aleatorización del tamaño (±20 %, CAMBIOS 41) quita fiabilidad a la única pista de distancia, que además se satura en 1 por debajo de ~0,34 m.
+    - Qué (perfil_sim.json): guia.aleatorizar_escala_tamano null (antes [0.8, 1.2]); recompensa.k_cerca 3,0 (antes 1,0); recompensa.r_choque 40 (antes 20). sac_s4 = sac_s3 + 15000 pasos más con este perfil (--continuar p3_modelos/politica_sac_s3.zip, con su buffer).
+    - Efecto: solo el entrenamiento. sac_s3 no cambia; sus valores quedan anotados en el perfil.
