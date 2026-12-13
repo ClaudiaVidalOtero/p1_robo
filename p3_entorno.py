@@ -1,67 +1,60 @@
 #!/usr/bin/env python3
-"""P3 - Entorno Gymnasium: el Robobo SEGUIDOR sigue al guía por la RoboboCity.
+"""Entorno Gymnasium de la P3: el Robobo seguidor sigue al guía por la RoboboCity.
 
-El MISMO código sirve en simulación y en el robot real: todo lo que cambia
-(cámara, percepción, normalización, actuación, seguridad) sale del perfil
-(perfil_sim.json / perfil_real.json). Cambiar de entorno = cambiar de perfil.
+El mismo código se usa en simulación y en el robot real. Lo que cambia entre los
+dos (cámara, percepción, normalización, actuación y seguridad) se lee del perfil:
+perfil_sim.json o perfil_real.json.
 
-PERCEPCIÓN (solo sensores del seguidor, por ROS 2)
-    Cada paso usa UNA imagen de smartphone/camera/image_raw recibida DESPUÉS de
-    publicar la acción (ver step) y no más vieja que camara.antiguedad_max_imagen_s.
-    * Guía: detector propio (p3_detector.py, CNN) sobre esa imagen; en sim se
-      borra antes la pelota verde (el detector se entrenó sin ella y el guía
-      real no la lleva). Variante: guia.fuente = "detected_object" (detección
-      del puente, con frescura por su timestamp).
-    * Carril: p3_carril.DetectorCarril (OpenCV) sobre la misma imagen, con la
-      caja del guía tapada (el cuerpo blanco del guía imita una línea).
+Percepción
+    En cada paso se usa una sola imagen de camera/image_raw, recibida después de
+    publicar la acción y nunca más vieja que camara.antiguedad_max_imagen_s.
+    - Guía: CNN propia (p3_detector.py). En simulación antes se borra la pelota
+      verde, porque la red se entrenó sin ella y el guía real no la lleva. Con
+      guia.fuente = "detected_object" se usa en su lugar la detección del puente.
+    - Carril: DetectorCarril (p3_carril.py) sobre la misma imagen, tapando la caja
+      del guía para que su carcasa blanca no se tome por una línea.
 
-OBSERVACIÓN (Box float32, 11 componentes, normalizada)
-    0  guia_visible      {0, 1}  confianza del detector >= guia.confianza_min
-    1  guia_posx         [-1, 1] centro de la caja: -1 borde izquierdo, +1 derecho
-                                 (imagen corregida de espejo); 0 si no se ve
-    2  guia_tamano       [0, 1]  alto de la caja / alto de la imagen x guia.escala_tamano
-                                 (real: la CNN ve al guía ~2 veces más pequeño que en sim a la
-                                 misma distancia, CAMBIOS 41); 0 si no se ve
-    3  guia_posx_ult     [-1, 1] último guia_posx visto (hacia dónde se fue)
-    4  guia_t_sin_ver    [0, 1]  s desde la última detección / seguridad.tiempo_max_sin_guia_s
-    5  carril_desp       [-1, 1] desplazamiento / carril.escala_desplazamiento_m
-    6  carril_ang        [-1, 1] ángulo / carril.escala_angulo_rad
-    7  carril_curv       [-1, 1] curvatura / carril.escala_curvatura_1m
-    8  carril_validez    [0, 1]  indicador de validez de la percepción del carril
-    9  a0_prev, 10 a1_prev       acción anterior (el robot tiene inercia y retardo)
-    Si la validez del carril < seguridad.validez_carril_min, 5-7 valen 0 (la
-    política ve que no hay carril fiable por la validez, no un valor basura).
+Observación (11 valores normalizados)
+    0  guia_visible     {0, 1}   confianza >= guia.confianza_min
+    1  guia_posx        [-1, 1]  centro de la caja (-1 izquierda, +1 derecha); 0 si no se ve
+    2  guia_tamano      [0, 1]   alto de la caja / alto de la imagen * guia.escala_tamano;
+                                 0 si no se ve
+    3  guia_posx_ult    [-1, 1]  posición en la que se vio al guía por última vez
+    4  guia_t_sin_ver   [0, 1]   tiempo sin verlo / seguridad.tiempo_max_sin_guia_s
+    5  carril_desp      [-1, 1]  desplazamiento / carril.escala_desplazamiento_m
+    6  carril_ang       [-1, 1]  ángulo / carril.escala_angulo_rad
+    7  carril_curv      [-1, 1]  curvatura / carril.escala_curvatura_1m
+    8  carril_validez   [0, 1]   fiabilidad de la detección del carril
+    9, 10                        acción del paso anterior (el robot tarda en responder)
+    Si la validez es menor que seguridad.validez_carril_min, 5-7 se ponen a 0.
 
-ACCIÓN (Box float32 [-1, 1]^2, continua, sobre cmd_vel)
-    v = (a0 + 1) / 2 * v_max_ms   (m/s reales, sin marcha atrás)
-    w = a1 * w_max_rads           (rad/s reales)
-    Se publica v / escala_v y w / escala_w: la escala (velocidad real / pedida)
-    se mide en cada mundo (CAMBIOS 14), así la política pide velocidades reales.
-    PARADA OPERATIVA (seguridad): sin carril válido más de tiempo_max_sin_carril_s
-    o sin guía más de tiempo_max_sin_guia_s -> v = 0 (el giro se mantiene si
-    seguridad.parada_permite_giro, para poder reencontrar al guía).
+Acción (2 valores en [-1, 1], sobre cmd_vel)
+    v = (a0 + 1) / 2 * v_max_ms     (m/s, sin marcha atrás)
+    w = a1 * w_max_rads             (rad/s)
+    Se publica v / escala_v y w / escala_w, con las escalas de motor medidas en
+    cada mundo, para que la política trabaje con velocidades reales.
+    Parada operativa: si se pasa más de tiempo_max_sin_carril_s sin carril válido
+    o más de tiempo_max_sin_guia_s sin ver al guía, v = 0. El giro se mantiene si
+    seguridad.parada_permite_giro, para poder volver a encontrar al guía.
 
-RECOMPENSA Y FIN (SOLO EN SIMULACIÓN, con verdad del terreno: el enunciado
-permite la información privilegiada del simulador en simulación; nunca entra
-en la observación). Coeficientes en la sección "recompensa" del perfil.
-    separacion  +w_banda si d en banda_m; si no, -k_sep * min(excursión / 0,3 m, 1)
-    carril      -k_carril * min(|e| / semiancho_carril_m, 1,5)
-    cerca       -k_cerca * v / v_max si d < banda_m[0] (avanzar estando demasiado cerca:
-                enseña a detenerse cuando el guía para; CAMBIOS 41)
-    vista       +r_vista si el detector ve al guía
-    suavidad    -k_dgiro * |a1 - a1_prev|
-    terminal    -r_choque (d < colision_m), -r_salida (|e| > salida_m),
-                -r_perdido (d > perdido_m)
-    d = separación entre centros; e = distancia (con signo) del seguidor al
-    RASTRO del guía (sus posiciones pasadas = centro de su carril).
-    En el robot real no hay verdad del terreno: recompensa 0 y sin terminación
-    (la decide el operador o el evaluador).
+Recompensa y fin de episodio (solo en simulación; usan las poses del simulador,
+que nunca entran en la observación). d = separación entre centros (m),
+e = distancia lateral con signo al rastro del guía (m).
+    separacion    +w_banda si d está en banda_m; si no, -k_sep * min(exceso / 0,3 m, 1)
+    carril        -k_carril * min(|e| / semiancho_carril_m, 1,5)
+    fuera_carril  -r_fuera_carril si |e| > semiancho_carril_m
+    cerca         -k_cerca * v / v_max si d < banda_m[0]
+    vista         +r_vista si se ve al guía
+    suavidad      -k_dgiro * |a1 - a1_prev|
+    terminal      -r_choque (d < colision_m), -r_salida (|e| > salida_m),
+                  -r_perdido (d > perdido_m)
+    El rastro del guía (sus posiciones pasadas) hace de centro del carril.
+    En el robot real la recompensa es 0 y el episodio no termina solo.
 
-REINICIO: sim -> reinicio de la escena por conexión directa a RoboboSim y
-espera a la primera detección del guía; real -> una persona coloca el
-seguidor y pulsa Enter.
+Reinicio: en simulación se reinicia la escena y se espera a ver al guía; en el
+real hay que colocar el seguidor a mano y pulsar Enter.
 
-USO (comprobación, desde la raíz del repo, con el puente en marcha):
+Uso (desde la raíz del repo, con el puente en marcha):
     python3 p3_entorno.py --pasos 50 --detalle                  # acciones aleatorias
     python3 p3_entorno.py --accion 0 0 --pasos 30 --detalle     # quieto
     python3 p3_entorno.py --perfil perfil_real.json --pasos 30  # robot real
@@ -120,7 +113,7 @@ class GuiaPropio:
         torch.set_num_threads(2)
 
     def __call__(self, img):
-        if self.borrar:                      # solo sim: el guía simulado lleva pelota
+        if self.borrar:                      # en simulación el guía lleva la pelota verde
             from p3_etiquetar import RED_ALTO, RED_ANCHO, borrar_pelota
             img = borrar_pelota(img)
         else:
@@ -135,11 +128,11 @@ class GuiaPropio:
 
 
 class GuiaDetectedObject:
-    """Variante: smartphone/detected_object del puente (CAMBIOS 5-13).
+    """Detección del guía con smartphone/detected_object (alternativa a la CNN).
 
-    Sin detección el puente no publica, y a veces reenvía la última: una
-    detección cuenta solo si su timestamp es nuevo y llegó hace menos de
-    guia.edad_max_deteccion_s.
+    El puente no publica nada si no detecta y a veces repite el último mensaje,
+    así que solo se acepta un mensaje con timestamp nuevo y recibido hace menos
+    de guia.edad_max_deteccion_s.
     """
 
     def __init__(self, perfil, nodo):
@@ -168,14 +161,14 @@ class GuiaDetectedObject:
 
 
 # =====================================================================
-# Verdad del terreno (SOLO simulación: recompensa, fin y métricas)
+# Poses del simulador (solo para recompensa, fin de episodio y métricas)
 # =====================================================================
 
 class VerdadSim:
-    """Poses por ROS (sim/robot_location, sim/objects) y rastro del guía.
+    """Poses de los dos robots (sim/robot_location, sim/objects) y rastro del guía.
 
-    Las poses se leen por ROS y no con robobosim porque su caché del robot 0 se
-    congela (CAMBIOS 14). Plano (x, z) en mm; rumbo = rotation.y en grados;
+    Se leen por ROS porque la caché de robobosim del robot 0 deja de
+    actualizarse. Plano (x, z) en mm; rumbo = rotation.y en grados;
     avance = (sin ry, cos ry).
     """
 
@@ -250,14 +243,13 @@ class RoboboP3Env(gym.Env):
     def __init__(self, perfil='perfil_sim.json', pasos_max=None, registro=None,
                  config_guia='C4', verbose=False, terminaciones=None, aleatorizar=False):
         super().__init__()
-        # aleatorizar: solo al ENTRENAR en sim. Cada episodio multiplica el tamaño
-        # aparente del guía por un factor de guia.aleatorizar_escala_tamano (perfil),
-        # para que la política tolere el error de calibración del tamaño en real.
+        # aleatorizar solo se usa al entrenar en simulación: cada episodio multiplica
+        # el tamaño del guía por un factor al azar (guia.aleatorizar_escala_tamano).
         self.aleatorizar = aleatorizar
         self._escala_ep = 1.0
-        # Causas que terminan el episodio (sim). None = todas (entrenamiento). El
-        # evaluador pasa solo las que impiden seguir (perdido, fuera de calzada)
-        # para contar contactos y salidas de carril dentro de un mismo recorrido.
+        # Desenlaces que terminan el episodio (None = todos, como al entrenar). Al
+        # evaluar solo se corta por perdido y fuera de calzada, para poder contar
+        # contactos y salidas de carril dentro del mismo recorrido.
         self.terminaciones = terminaciones
         self.p = cargar_perfil(perfil)
         self.sim = self.p['entorno'] == 'sim'
@@ -306,7 +298,7 @@ class RoboboP3Env(gym.Env):
                 return
 
     def _esperar_imagen(self, t_min, espera=2.0, primera=False):
-        """Bloquea hasta tener una imagen RECIBIDA después de t_min; devuelve (t, img BGR)."""
+        """Espera a una imagen recibida después de t_min y devuelve (t, imagen BGR)."""
         t0 = time.time()
         while self._img is None or self._img[0] <= t_min:
             rclpy.spin_once(self.nodo, timeout_sec=0.01)
@@ -349,7 +341,7 @@ class RoboboP3Env(gym.Env):
     # ------------------------------------------------------------- simulador
 
     def _reiniciar_escena(self):
-        """resetSimulation con una conexión nueva y corta (la del puente se cae; P1)."""
+        """Reinicia la escena con una conexión nueva a RoboboSim (la del puente se cae)."""
         import websocket
         from robobosim.RoboboSim import RoboboSim
         s = self.p['sim']
@@ -422,7 +414,7 @@ class RoboboP3Env(gym.Env):
         exc = max(lo - d, d - hi, 0.0)
         t = {'separacion': r['w_banda'] if exc == 0 else -r['k_sep'] * min(exc / 0.3, 1.0),
              'carril': -r['k_carril'] * min(abs(e) / r['semiancho_carril_m'], 1.5),
-             # castigo plano por paso fuera del carril (CAMBIOS 37), además del lineal
+             # castigo fijo por cada paso fuera del carril, además del proporcional
              'fuera_carril': -r['r_fuera_carril'] if abs(e) > r['semiancho_carril_m'] else 0.0,
              # avanzar más cerca que la banda: castigo proporcional a v (a0 = -1 -> v = 0)
              'cerca': -r.get('k_cerca', 0.0) * (float(a[0]) + 1.0) / 2.0 if d < lo else 0.0,
@@ -480,7 +472,7 @@ class RoboboP3Env(gym.Env):
         v = (float(a[0]) + 1.0) / 2.0 * pol['v_max_ms']
         w = float(a[1]) * pol['w_max_rads']
 
-        # Parada operativa: con la información del paso ANTERIOR (lo que se sabía al decidir).
+        # La parada operativa se decide con lo que se sabía en el paso anterior.
         ahora = time.time()
         sin_carril = ahora - self._t_carril > seg['tiempo_max_sin_carril_s']
         sin_guia = ahora - self._t_visto > seg['tiempo_max_sin_guia_s']
@@ -491,10 +483,10 @@ class RoboboP3Env(gym.Env):
                 w = 0.0
         v_cmd, w_cmd = v / pol['escala_v'], w / pol['escala_w']
 
-        # 1. Acción. 2. Periodo de control (se reenvía por el temporizador de 0,5 s
-        # de cmd_vel). 3. OBSERVACIÓN POSTERIOR A LA ACCIÓN: imagen recibida al
-        # menos espera_min_accion_s después de publicar y, como mínimo, al final
-        # del periodo; si la última es más vieja que la antigüedad máxima, se espera otra.
+        # Orden del paso: se publica la acción, se espera el periodo de control
+        # (reenviando la orden, porque cmd_vel se para a los 0,5 s) y se observa con
+        # una imagen recibida al menos espera_min_accion_s después de publicar. Si
+        # la última imagen es demasiado vieja, se espera a otra.
         t_a = time.time()
         self._publicar(v_cmd, w_cmd)
         self._girar(max(0.0, pol['periodo_control_s'] - 0.03))

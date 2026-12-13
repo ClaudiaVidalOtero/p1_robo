@@ -1,20 +1,18 @@
-"""P3 - Captura de imágenes en RoboboSim con verdad del terreno (detector propio).
+"""Captura de imágenes en RoboboSim con las poses reales, para entrenar el detector propio.
 
-El seguidor sigue al guía por su rastro con el controlador de calibración
-(p3_calibrar_guia.seguir, que usa la pose real: solo simulación) pasando por
-separaciones y desplazamientos laterales ALEATORIOS. Si se atasca en el
-escenario, se recoloca detrás del guía y sigue (columna recolocaciones). Cada imagen nueva de
-camera/image_raw se guarda con la pose del guía y del seguidor de ese instante
-y con la salida de detected_object, para:
-  1. calibrar la cámara usando la pelota verde como referencia (p3_etiquetar.py),
-  2. etiquetar automáticamente la caja del guía proyectando su posición real,
-  3. borrar la pelota de las imágenes y entrenar el detector propio sin ella,
-  4. comparar el detector propio con detected_object en las mismas imágenes.
+El seguidor sigue al guía con el controlador de p3_calibrar_guia.seguir (usa la
+pose real, así que solo vale en simulación) pasando por separaciones y laterales
+elegidos al azar. Si se atasca, se recoloca detrás del guía y sigue (columna
+recolocaciones). Cada imagen nueva de camera/image_raw se guarda con la pose del
+guía y del seguidor en ese momento y con la salida de detected_object. Con eso:
+  1. se calibra la cámara usando la pelota verde como referencia (p3_etiquetar.py),
+  2. se etiqueta la caja del guía proyectando su posición real,
+  3. se borra la pelota de las imágenes y se entrena el detector sin ella,
+  4. se compara el detector propio con detected_object en las mismas imágenes.
 
-La información privilegiada (poses) solo se usa para generar etiquetas en
-simulación; nunca entra en la observación de la política.
+Las poses solo se usan para generar etiquetas; nunca llegan a la política.
 
-USO (Follow City; puente con modules:="['object_recognition','camera','sim']"):
+Uso (Follow City; puente con modules:="['object_recognition','camera','sim']"):
     python3 p3_capturar_sim.py --sesion s1 --duracion 300 --semilla 1
 Salida: p3_datos/sim/<sesion>/img/NNNNN.png y p3_datos/sim/<sesion>/capturas.csv
 """

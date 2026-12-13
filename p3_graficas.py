@@ -34,7 +34,7 @@ import matplotlib.pyplot as plt   # noqa: E402
 import numpy as np                # noqa: E402
 
 RUTA = 'p3_graficas'
-AZUL, NARANJA = '#257de0', '#f47230'      # paleta categórica de referencia (slots 1 y 2)
+AZUL, NARANJA = '#257de0', '#f47230'      # colores de las dos series
 GRIS, TINTA = '#9c9c9c', '#2b2b2b'
 
 plt.rcParams.update({

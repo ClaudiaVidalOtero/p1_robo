@@ -1,20 +1,19 @@
-"""P3 - Detector propio del Robobo guía sobre camera/image_raw (CNN en PyTorch).
+"""Detector del Robobo guía con una CNN propia (PyTorch) sobre camera/image_raw.
 
-Por qué (docs/CAMBIOS.txt 13): detected_object en el simulador solo es fiable con
-el guía a >= 0,9 m y la política trabaja más cerca. Como solo hay UN guía, basta
-una CNN de localización de un objeto: a partir de la imagen reducida (120 x 160)
-predice si el guía es visible y su caja (centro u, v, ancho y alto, normalizados
-a [0, 1]). De ahí salen las variables que pide el enunciado (2.2): visible,
-posición horizontal y tamaño aparente, más una confianza.
+Lo hicimos porque detected_object en el simulador solo detecta bien al guía a
+unos 0,9 m o más, y el seguidor trabaja más cerca. Como solo hay un guía, basta
+con una red de localización: a partir de la imagen reducida (120 x 160) predice
+si el guía se ve y su caja (centro u, v, ancho y alto, normalizados a [0, 1]).
+De ahí salen la visibilidad, la posición horizontal y el tamaño aparente de la
+observación.
 
-Datos: p3_etiquetar.py (etiquetas automáticas en sim, SIN pelota). Aumentos de
-imagen (brillo, contraste, color, desenfoque, ruido, desplazamiento y volteo
-horizontal) para que no dependa de detalles del render y aguante mejor el paso
-al robot real.
+Datos: los genera p3_etiquetar.py en simulación, con la pelota borrada. Al
+entrenar se cambian brillo, contraste, color, desenfoque, ruido, posición y se
+voltean imágenes, para que la red dependa menos del aspecto del simulador.
 
-USO:
+Uso:
     python3 p3_detector.py entrenar --datos sim --validacion s2 --epocas 30
-Salida: p3_modelos/detector_guia.pt, p3_modelos/detector_guia.json (configuración
+Guarda p3_modelos/detector_guia.pt, p3_modelos/detector_guia.json (configuración
 y métricas) y p3_logs/detector_<etapa>.csv (pérdidas por época).
 """
 

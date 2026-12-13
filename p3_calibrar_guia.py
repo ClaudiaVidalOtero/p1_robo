@@ -1,48 +1,41 @@
-"""P3 - Calibración de la detección del guía (detected_object) en RoboboSim.
+"""Calibración de la detección del guía con detected_object en RoboboSim.
 
-Método: SEGUIMIENTO CON VERDAD DEL TERRENO. El seguidor se coloca una sola vez
-detrás del guía y, a partir de ahí, lo sigue conduciendo con cmd_vel por el
-RASTRO del guía (sus posiciones pasadas; así no corta las curvas) con un
-controlador proporcional que usa la pose REAL de los dos robots. El
-controlador mantiene la separación en una serie de objetivos (por defecto
-0,50 -> 0,35 -> 0,25 -> 0,35 -> 0,50 -> 0,75 -> 1,00 m, medida por el camino),
-unos segundos cada uno. En cada tick (0,1 s) se registran la verdad del
-terreno y la detección nueva de smartphone/detected_object, si la hay.
+El seguidor se coloca una vez detrás del guía y después lo sigue por su rastro
+(las posiciones por las que ha pasado el guía, para no cortar las curvas) con un
+controlador proporcional que usa la pose real de los dos robots. Ese controlador
+va cambiando la separación por una serie de objetivos (por defecto 0,50, 0,35,
+0,25, 0,35, 0,50, 0,75 y 1,00 m, medidos por el camino) y se queda unos segundos
+en cada uno. Cada 0,1 s se guardan las poses y la última detección nueva de
+smartphone/detected_object.
 
-Por qué así (docs/CAMBIOS.txt 9-12):
-  - El guía de Follow City nunca se para: no se puede medir con los dos quietos.
-  - Cuando el guía ENTRA en la imagen, el detector tarda 2-5 s en engancharlo;
-    con el seguidor quieto, el guía salía de la banda antes de que hubiera
-    detecciones. Siguiéndolo, el guía no sale de la imagen y el detector sigue
-    enganchado, como pasará con la política.
+Se hace siguiendo al guía porque el guía de Follow City nunca se para, y porque
+detected_object tarda 2-5 s en engancharse cuando el guía entra en la imagen:
+con el seguidor quieto, el guía salía de la distancia buscada antes de que
+hubiera detecciones.
 
-Qué sale: relación tamaño de la caja <-> distancia (normalización del tamaño),
-relación x <-> ángulo al guía, alcance, tasa de detecciones en la banda
-objetivo, latencia (desfase que maximiza la correlación entre x y el ángulo
-real) y escala real de cmd_vel en el simulador (prueba inicial de motores).
+Resultados: relación entre el tamaño de la caja y la distancia, entre x y el
+ángulo al guía, alcance, detecciones por segundo en cada distancia, latencia
+(el desfase que mejor alinea x con el ángulo real) y escala real de cmd_vel en
+el simulador.
 
-INFORMACIÓN PRIVILEGIADA: la pose de los robots se lee del módulo sim del
-puente (sim/robot_location, sim/objects) y el seguidor se coloca con conexión
-directa a RoboboSim. Solo se usa en esta herramienta de
-calibración en simulación: el controlador de aquí NO es la política y nada de
-esto entra en la observación.
+Las poses (sim/robot_location, sim/objects) y la colocación del seguidor por
+conexión directa a RoboboSim solo se usan en esta herramienta de calibración. El
+controlador de aquí no tiene nada que ver con la política.
 
-Convenios (los de P1/P2): mundo "Follow City"; seguidor = robot 0; guía =
-objeto PATHFOLLOWROBOBO (lleva la pelota verde pegada; no se puede quitar).
-Plano (x, z) en mm; rumbo = rotation.y en grados; avance = (sin ry, cos ry).
-Distancia = entre centros (como el anexo B). angulo_guia_grados y lateral van
-en el sentido de rumbo creciente de RoboboSim. OJO: empíricamente, x de la
-detección DISMINUYE cuando angulo_guia_grados crece (CAMBIOS 12, igual que el
-POSX_SIGNO = -1 de la P1); no se presupone qué lado es "derecha".
+Convenios (los de la P1 y la P2): mundo Follow City, seguidor = robot 0, guía =
+objeto PATHFOLLOWROBOBO, que lleva la pelota verde pegada. Plano (x, z) en mm,
+rumbo = rotation.y en grados, avance = (sin ry, cos ry). Distancia entre centros.
+angulo_guia_grados y lateral crecen en el sentido en que crece el rumbo en
+RoboboSim. La x de la detección baja cuando angulo_guia_grados sube (lo mismo
+que el POSX_SIGNO = -1 de la P1).
 
-USO (RoboboSim en Follow City; puente con
-modules:="['object_recognition','camera','sim']"):
+Uso (Follow City; puente con modules:="['object_recognition','camera','sim']"):
     python3 p3_calibrar_guia.py --etiqueta sim
     python3 p3_calibrar_guia.py --objetivos 0.25 0.35 0.5 --fase 10
 
-Salida: p3_logs/calib_guia_<etiqueta>_<fecha>.csv (una fila por tick),
-p3_logs/calib_guia_<etiqueta>_<fecha>/ (una foto por fase) y resumen por
-pantalla. Las figuras salen de ese CSV.
+Salida: p3_logs/calib_guia_<etiqueta>_<fecha>.csv (una fila cada 0,1 s),
+p3_logs/calib_guia_<etiqueta>_<fecha>/ (una foto por fase) y un resumen por
+pantalla. Las figuras se hacen con p3_graficas.py a partir del CSV.
 """
 
 import argparse
@@ -99,10 +92,10 @@ def angulo_a(s, px, pz):
 # ---------------------------------------------------------------------
 
 class Simulador:
-    """Conexión directa a RoboboSim, SOLO para teletransportar el seguidor.
+    """Conexión directa a RoboboSim, solo para recolocar el seguidor.
 
-    Las poses se leen por ROS (sim/robot_location y sim/objects, 10 Hz): la
-    caché de robobosim para el robot 0 se congela a veces (CAMBIOS 14).
+    Las poses se leen por ROS (sim/robot_location y sim/objects, 10 Hz) porque
+    la caché de robobosim del robot 0 a veces se congela.
     """
 
     def __init__(self, ip):
@@ -148,7 +141,7 @@ class Ros(Node):
         self.create_subscription(Image, NS + '/smartphone/camera/image_raw',
                                  self._cb_img, 1)
         # Pose del seguidor desde el módulo sim del puente: la caché de robobosim
-        # para el robot 0 deja de actualizarse a veces mientras se mueve (CAMBIOS 14).
+        # del robot 0 a veces deja de actualizarse mientras se mueve.
         self.pose_seg = None     # (x, y, z, rumbo)
         self.t_pose = None
         self.create_subscription(RobotLocation, NS + '/sim/robot_location', self._cb_pose, 10)
@@ -220,7 +213,7 @@ class Ros(Node):
             return
         m = self.img
         img = np.frombuffer(m.data, np.uint8).reshape(m.height, m.width, 3).copy()
-        if det is not None:      # (x, y) = centro de la caja (CAMBIOS 11)
+        if det is not None:      # (x, y) = centro de la caja
             cv2.rectangle(img, (det.x - det.width // 2, det.y - det.height // 2),
                           (det.x + det.width // 2, det.y + det.height // 2), (0, 0, 255), 2)
         cv2.imwrite(ruta, img)

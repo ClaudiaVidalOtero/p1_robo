@@ -1030,3 +1030,22 @@ El registro de la P1 y la P2 está en P1/docs/CAMBIOS.txt.
     - Hipótesis: la aleatorización del tamaño (±20 %, CAMBIOS 41) quita fiabilidad a la única pista de distancia, que además se satura en 1 por debajo de ~0,34 m.
     - Qué (perfil_sim.json): guia.aleatorizar_escala_tamano null (antes [0.8, 1.2]); recompensa.k_cerca 3,0 (antes 1,0); recompensa.r_choque 40 (antes 20). sac_s4 = sac_s3 + 15000 pasos más con este perfil (--continuar p3_modelos/politica_sac_s3.zip, con su buffer).
     - Efecto: solo el entrenamiento. sac_s3 no cambia; sus valores quedan anotados en el perfil.
+
+47. Modelo de la política desde el perfil y README de reproducción, 12/12/2026
+    - Qué: perfil_sim.json -> politica.modelo = p3_modelos/politica_sac_s1.zip (antes p3_modelos/politica_sac.zip, que no existía). p3_evaluar.py ejecutar y p3_entrenar.py probar usan politica.modelo del perfil si no se pasa --modelo (antes p3_evaluar.py lo exigía y el perfil no se leía). README.md reescrito con las instrucciones de instalación, ejecución, métricas, entrenamiento, calibración y figuras, y la lista de registros entregados.
+    - Por qué: el enunciado (6.3) pide entrenar, evaluar y ejecutar sin modificar código al cambiar de entorno; la ruta del modelo forma parte del perfil (2.4). Política final: sac_s1 (evaluación real del 11/12 13:08, eval_real_s1_tarde_C4.csv).
+    - Efecto: ninguno sobre la política ni la percepción. Con --modelo todo funciona igual que antes.
+
+48. Memoria: figuras desde los registros y calibración real con los detectores, 12/12/2026
+    - Qué: p3_figuras_memoria.py (nuevo). calibrar: pasa la CNN del guía y DetectorCarril (perfil_real.json) por las imágenes reales de lab1 a posiciones conocidas -> p3_logs/calib_real_lab1_guia.csv y calib_real_lab1_carril.csv (con la confianza de la CNN en imágenes SIN guía). figuras: las 7 figuras y las tablas de la memoria en p3_graficas/memoria/. docs/Memoria_P3.docx (borrador editable) y docs/Memoria_P3_borrador.pdf.
+    - Resultados: tamaño alto = k/r con k = 0,240 m (sim) y 0,119 m (real): cociente 2,01, confirma escala_tamano 2,02 (CAMBIOS 41). La CNN detecta el guía real en 80/80 imágenes de 0,15 a 1,00 m (sesgo de posx +0,17 a lateral 0), pero da falso positivo en 90/90 imágenes del carril real sin guía (confianza mediana 0,99). Carril real con perfil_real: laterales -6/-3/0/+3/+6 cm -> -6,0/-1,8/-0,7/+1,9/+5,8 cm, dos líneas en el 100 %, ancho medido 0,234 m.
+    - Efecto: ninguno sobre el entorno ni la política.
+    - 12/12: fig_real (p3_figuras_memoria.py) compara el MISMO modelo antes y después de calibrar: sac_s2 en eval_real_antes_C4.csv (escala_tamano 1,0, v_max 0,30) y eval_real_s2_repe_C4.csv (2,02, 0,25), con sac_s1 después y sim como referencia. sac_s2 después: guía visible 85,2 %, carril válido 80,3 %, parada operativa 7,7 %, tamaño medio 0,83; con tamaño >= 0,85 (72 pasos) pide 0,046 m/s de media.
+
+49. Comentarios de los scripts de la entrega, 12/12/2026
+    - Qué: reescritos los docstrings y comentarios de los 12 scripts p3_*.py de entrega_P3 (sin mayúsculas de énfasis, sin referencias a este registro ni historia del desarrollo; explican qué hace cada parte y por qué). Docstrings de módulo actualizados (p3_entorno incluye el término fuera_carril de la recompensa; ejemplos de uso con sac_s1 y modelo desde el perfil).
+    - Efecto: ninguno sobre el código (árbol sintáctico idéntico salvo docstrings, comprobado script a script).
+
+50. Entrega: sac_s2 y comentario del espejo, 13/12/2026
+    - Qué: perfil_real.json -> comentario _espejo actualizado (espejo comprobado en el robot real el 07/12, CAMBIOS 29; el valor true no cambia). Copiados politica_sac_s2.zip y .json a entrega_P3/p3_modelos (la memoria usa sac_s2 en la comparación antes/después del reality gap).
+    - Efecto: ninguno sobre el código ni los valores de los perfiles.

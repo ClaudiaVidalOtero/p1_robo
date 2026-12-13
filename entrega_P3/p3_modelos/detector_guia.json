@@ -1,0 +1,103 @@
+{
+  "datos": [
+    "s1",
+    "s2"
+  ],
+  "validacion": [
+    "s2"
+  ],
+  "epocas": 25,
+  "lote": 64,
+  "lr": 0.003,
+  "semilla": 0,
+  "mejor_epoca": 14,
+  "entrada": [
+    160,
+    120,
+    3
+  ],
+  "inferencia_ms_cpu": 15.157451629638672,
+  "metricas_validacion": {
+    "n": 821,
+    "n_visibles": 680,
+    "precision": 0.9939024390243902,
+    "recall": 0.9588235294117647,
+    "error_u_px_mediana": 12.696161270141602,
+    "error_ancho_rel_mediana": 0.0781506896018982,
+    "error_alto_rel_mediana": 0.05782437324523926,
+    "por_distancia": [
+      {
+        "d_m": 0.25,
+        "n": 7,
+        "recall_propio": 0.5714285714285714,
+        "recall_detected_object": 0.0
+      },
+      {
+        "d_m": 0.35,
+        "n": 8,
+        "recall_propio": 1.0,
+        "recall_detected_object": 0.0
+      },
+      {
+        "d_m": 0.45,
+        "n": 48,
+        "recall_propio": 1.0,
+        "recall_detected_object": 0.6041666865348816
+      },
+      {
+        "d_m": 0.55,
+        "n": 52,
+        "recall_propio": 0.9615384615384616,
+        "recall_detected_object": 0.23076923191547394
+      },
+      {
+        "d_m": 0.65,
+        "n": 75,
+        "recall_propio": 0.88,
+        "recall_detected_object": 0.25333333015441895
+      },
+      {
+        "d_m": 0.75,
+        "n": 77,
+        "recall_propio": 0.9090909090909091,
+        "recall_detected_object": 0.3896103799343109
+      },
+      {
+        "d_m": 0.85,
+        "n": 77,
+        "recall_propio": 0.961038961038961,
+        "recall_detected_object": 0.9610389471054077
+      },
+      {
+        "d_m": 0.95,
+        "n": 50,
+        "recall_propio": 0.98,
+        "recall_detected_object": 1.0
+      },
+      {
+        "d_m": 1.05,
+        "n": 133,
+        "recall_propio": 1.0,
+        "recall_detected_object": 1.0
+      },
+      {
+        "d_m": 1.15,
+        "n": 43,
+        "recall_propio": 0.9767441860465116,
+        "recall_detected_object": 0.604651153087616
+      },
+      {
+        "d_m": 1.25,
+        "n": 60,
+        "recall_propio": 1.0,
+        "recall_detected_object": 0.01666666753590107
+      },
+      {
+        "d_m": 1.35,
+        "n": 32,
+        "recall_propio": 1.0,
+        "recall_detected_object": 0.0
+      }
+    ]
+  }
+}

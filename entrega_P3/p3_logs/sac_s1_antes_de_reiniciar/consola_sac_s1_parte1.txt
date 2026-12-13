@@ -1,0 +1,344 @@
+Using cpu device
+Wrapping the env in a DummyVecEnv.
+
+Entrenando SAC 30000 pasos (sac_s1); copias cada 2500 pasos en p3_checkpoints/sac_s1/. Ctrl-C guarda y sale.
+
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 80       |
+|    ep_rew_mean     | -108     |
+| time/              |          |
+|    episodes        | 5        |
+|    fps             | 3        |
+|    time_elapsed    | 112      |
+|    total_timesteps | 400      |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 67.2     |
+|    ep_rew_mean     | -73.8    |
+| time/              |          |
+|    episodes        | 10       |
+|    fps             | 3        |
+|    time_elapsed    | 195      |
+|    total_timesteps | 672      |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 63.1     |
+|    ep_rew_mean     | -74.8    |
+| time/              |          |
+|    episodes        | 15       |
+|    fps             | 3        |
+|    time_elapsed    | 281      |
+|    total_timesteps | 946      |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 69       |
+|    ep_rew_mean     | -81      |
+| time/              |          |
+|    episodes        | 20       |
+|    fps             | 3        |
+|    time_elapsed    | 399      |
+|    total_timesteps | 1380     |
+| train/             |          |
+|    actor_loss      | -1.08    |
+|    critic_loss     | 1.93     |
+|    ent_coef        | 0.893    |
+|    ent_coef_loss   | -0.374   |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 379      |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 70.5     |
+|    ep_rew_mean     | -76.6    |
+| time/              |          |
+|    episodes        | 25       |
+|    fps             | 3        |
+|    time_elapsed    | 509      |
+|    total_timesteps | 1762     |
+| train/             |          |
+|    actor_loss      | -0.705   |
+|    critic_loss     | 1.9      |
+|    ent_coef        | 0.797    |
+|    ent_coef_loss   | -0.74    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 761      |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 73       |
+|    ep_rew_mean     | -73.6    |
+| time/              |          |
+|    episodes        | 30       |
+|    fps             | 3        |
+|    time_elapsed    | 629      |
+|    total_timesteps | 2190     |
+| train/             |          |
+|    actor_loss      | -0.96    |
+|    critic_loss     | 1.58     |
+|    ent_coef        | 0.703    |
+|    ent_coef_loss   | -1.13    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 1189     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 82       |
+|    ep_rew_mean     | -65.6    |
+| time/              |          |
+|    episodes        | 35       |
+|    fps             | 3        |
+|    time_elapsed    | 797      |
+|    total_timesteps | 2869     |
+| train/             |          |
+|    actor_loss      | -1.53    |
+|    critic_loss     | 3.49     |
+|    ent_coef        | 0.578    |
+|    ent_coef_loss   | -1.65    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 1868     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection [1000] None ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 89.8     |
+|    ep_rew_mean     | -48.7    |
+| time/              |          |
+|    episodes        | 40       |
+|    fps             | 3        |
+|    time_elapsed    | 975      |
+|    total_timesteps | 3593     |
+| train/             |          |
+|    actor_loss      | -2.08    |
+|    critic_loss     | 9.06     |
+|    ent_coef        | 0.473    |
+|    ent_coef_loss   | -2.15    |
+|    learning_rate   | 0.0003   |
+|    n_updates       | 2592     |
+---------------------------------
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+Connecting to SIM
+wait
+### connection established ###
+### closed connection ###
+
+ERROR: modelo y búfer guardados como *_interrumpido.
+Traceback (most recent call last):
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_entrenar.py", line 187, in <module>
+    main()
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_entrenar.py", line 183, in main
+    {'aleatorio': modo_aleatorio, 'entrenar': modo_entrenar, 'probar': modo_probar}[args.modo](args)
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_entrenar.py", line 136, in modo_entrenar
+    modelo.learn(total_timesteps=args.pasos, callback=cb,
+  File "/root/.local/lib/python3.12/site-packages/stable_baselines3/sac/sac.py", line 316, in learn
+    return super().learn(
+           ^^^^^^^^^^^^^^
+  File "/root/.local/lib/python3.12/site-packages/stable_baselines3/common/off_policy_algorithm.py", line 347, in learn
+    rollout = self.collect_rollouts(
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.local/lib/python3.12/site-packages/stable_baselines3/common/off_policy_algorithm.py", line 580, in collect_rollouts
+    new_obs, rewards, dones, infos = env.step(actions)
+                                     ^^^^^^^^^^^^^^^^^
+  File "/root/.local/lib/python3.12/site-packages/stable_baselines3/common/vec_env/base_vec_env.py", line 222, in step
+    return self.step_wait()
+           ^^^^^^^^^^^^^^^^
+  File "/root/.local/lib/python3.12/site-packages/stable_baselines3/common/vec_env/dummy_vec_env.py", line 59, in step_wait
+    obs, self.buf_rews[env_idx], terminated, truncated, self.buf_infos[env_idx] = self.envs[env_idx].step(  # type: ignore[assignment]
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.local/lib/python3.12/site-packages/stable_baselines3/common/monitor.py", line 96, in step
+    observation, reward, terminated, truncated, info = self.env.step(action)
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_entorno.py", line 483, in step
+    self._girar(max(0.0, pol['periodo_control_s'] - 0.03))
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_entorno.py", line 295, in _girar
+    rclpy.spin_once(self.nodo, timeout_sec=max(0.0, min(0.01, t_fin - time.time())))
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 226, in spin_once
+    executor.spin_once(timeout_sec=timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 785, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException

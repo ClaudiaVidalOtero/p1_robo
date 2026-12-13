@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_evaluar.py", line 383, in <module>
+    main()
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_evaluar.py", line 379, in main
+    (modo_ejecutar if args.modo == 'ejecutar' else modo_metricas)(args)
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_evaluar.py", line 318, in modo_ejecutar
+    env = RoboboP3Env(args.perfil, pasos_max=pasos, registro=ruta, config_guia=cfg,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_entorno.py", line 285, in __init__
+    self._esperar_imagen(time.time(), espera=10.0, primera=True)
+  File "/docker-ros/ws/pr1_git/p1_robo/p3_entorno.py", line 305, in _esperar_imagen
+    raise RuntimeError(
+RuntimeError: No llegan imágenes de /robobo/robot_0/smartphone/camera/image_raw: ¿puente con el módulo 'camera'?

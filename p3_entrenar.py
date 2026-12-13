@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""P3 - Entrenamiento de la política (SAC, Stable-Baselines3) sobre RoboboP3Env.
+"""Entrenamiento de la política con SAC (Stable-Baselines3) sobre RoboboP3Env.
 
-Por qué SAC (como en la P1, y es lo que presupone el enunciado, 2.1 y 6.3):
-acciones continuas (v, w) y aprendizaje FUERA DE POLÍTICA con búfer de
-repetición: cada transición se reutiliza muchas veces, y aquí cada paso cuesta
-tiempo real (~0,21 s, CAMBIOS 20). La entropía automática regula la
-exploración sin ajustarla a mano.
+Usamos SAC porque la acción es continua (v, w) y aprende fuera de política: cada
+paso cuesta unos 0,2 s de tiempo real, y con el búfer de repetición cada
+transición se aprovecha muchas veces. El coeficiente de entropía se ajusta solo,
+así que no hay que regular la exploración a mano.
 
-Modos (desde la raíz del repo; RoboboSim en Follow City con el guía en C4 y el
-puente con modules:="['camera','sim']" -- 'object_recognition' solo si el
-perfil usa guia.fuente = detected_object):
+Modos (RoboboSim en Follow City con el guía en C4 y el puente con
+modules:="['camera','sim']"; 'object_recognition' solo si el perfil usa
+guia.fuente = detected_object):
 
     python3 p3_entrenar.py aleatorio --episodios 8            # línea base
-    python3 p3_entrenar.py entrenar --pasos 30000 --semilla 0
-    python3 p3_entrenar.py entrenar --pasos 10000 --continuar p3_checkpoints/sac_s0/sac_s0_10000_steps.zip
-    python3 p3_entrenar.py probar --modelo p3_modelos/politica_sac_s0.zip --episodios 2
+    python3 p3_entrenar.py entrenar --pasos 30000 --semilla 1 --etiqueta sac_s1
+    python3 p3_entrenar.py entrenar --pasos 10000 --continuar p3_checkpoints/<etiqueta>/<etiqueta>_10000_steps.zip
+    python3 p3_entrenar.py probar --episodios 2               # sin --modelo usa el del perfil
 
 Salidas:
     p3_logs/monitor_<etiqueta>.monitor.csv   una fila por episodio (r, l, t, desenlace)
@@ -36,9 +35,9 @@ RUTA_LOGS = 'p3_logs'
 RUTA_MODELOS = 'p3_modelos'
 RUTA_CHECKPOINTS = 'p3_checkpoints'
 
-# Hiperparámetros de SAC. Cada paso cuesta tiempo real: una actualización por
-# paso (lo que da tiempo entre pasos sin pasar del 0,5 s de cmd_vel) y un
-# arranque con acciones aleatorias para llenar el búfer.
+# Hiperparámetros de SAC. Como cada paso es tiempo real, se hace una
+# actualización por paso (da tiempo antes del corte de 0,5 s de cmd_vel) y
+# los primeros pasos son aleatorios para llenar el búfer.
 HIPER_SAC = {
     'learning_rate': 3e-4,
     'buffer_size': 100_000,
@@ -86,12 +85,13 @@ def resumen_episodios(env, politica, n, titulo):
 
 
 def crear_callback_resumen(perfil, ventana=20):
-    """Callback de SB3 que imprime una línea al terminar cada episodio de entrenamiento.
+    """Callback que imprime un resumen al terminar cada episodio de entrenamiento.
 
-    Con la verdad del terreno del info de cada paso (solo sim): % de pasos en la
-    banda de separación, % en el carril (|e| <= semiancho), contactos (entradas en
-    d < colision_m), % en parada operativa y v media; más la recompensa, la media
-    de los últimos `ventana` episodios y el desenlace. No cambia el entrenamiento.
+    Usa la verdad del terreno que el entorno deja en info (solo en simulación):
+    % de pasos en la banda de separación, % en el carril, contactos, % en parada
+    operativa y velocidad media, además de la recompensa, su media en los
+    últimos `ventana` episodios y el desenlace. Solo informa; no afecta al
+    entrenamiento.
     """
     from stable_baselines3.common.callbacks import BaseCallback
 
@@ -176,7 +176,7 @@ def modo_entrenar(args):
         else:
             modelo = SAC('MlpPolicy', env, verbose=1, seed=args.semilla,
                          tensorboard_log=None, **HIPER_SAC)
-        # Configuración usada, junto al modelo (entregable: modelo + configuración)
+        # Se guarda la configuración junto al modelo
         with open(os.path.join(RUTA_MODELOS, f'politica_{etiqueta}.json'), 'w', encoding='utf-8') as fh:
             json.dump({'algoritmo': 'SAC', 'hiperparametros': HIPER_SAC, 'semilla': args.semilla,
                        'perfil': args.perfil, 'config_guia': args.config_guia,
@@ -213,6 +213,9 @@ def modo_entrenar(args):
 
 def modo_probar(args):
     from stable_baselines3 import SAC
+    if not args.modelo:
+        # Sin --modelo se usa el que indica el perfil.
+        args.modelo = cargar_perfil(args.perfil)['politica']['modelo']
     etiqueta = args.etiqueta or 'prueba_' + os.path.basename(args.modelo).removesuffix('.zip')
     env = crear_env(args, etiqueta)
     try:
@@ -236,7 +239,7 @@ def main():
     ap.add_argument('--checkpoint', type=int, default=2500)
     ap.add_argument('--continuar', default=None, help='.zip de un checkpoint o modelo')
     ap.add_argument('--episodios', type=int, default=8)
-    ap.add_argument('--modelo', default=None)
+    ap.add_argument('--modelo', default=None, help='probar: .zip de SAC (por defecto, politica.modelo del perfil)')
     ap.add_argument('--detalle', action='store_true')
     args = ap.parse_args()
     {'aleatorio': modo_aleatorio, 'entrenar': modo_entrenar, 'probar': modo_probar}[args.modo](args)

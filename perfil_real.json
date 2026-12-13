@@ -16,7 +16,7 @@
     "altura_m": 0.22,
     "adelanto_m": 0.0,
     "espejo": true,
-    "_espejo": "PENDIENTE DE VERIFICAR en el robot real: se ha copiado el valor de sim. Si la imagen sale invertida, cambiar a false",
+    "_espejo": "comprobado en el robot real el 07/12/2026: la imagen llega en espejo horizontal, igual que en sim",
     "frecuencia_esperada_hz": 10.0,
     "antiguedad_max_imagen_s": 0.3,
     "espera_min_accion_s": 0.1,

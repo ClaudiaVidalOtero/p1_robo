@@ -1,39 +1,38 @@
 #!/usr/bin/env python3
-"""P3 - Medición de la detección del carril frente a la verdad del terreno (sim).
+"""Medición del detector de carril frente a la posición real del carril (simulación).
 
 Dos pasos:
-  capturar  Ejecuta el entorno P3 en RoboboSim con una política (por defecto
-            sac_s0 determinista + ruido en el giro, para variar la posición en
-            el carril) y guarda en cada paso la imagen usada por la percepción,
-            la caja del guía que dio el detector y la VERDAD del terreno: la
-            posición lateral del centro del carril (rastro del guía) a varias
-            distancias por delante del seguidor. La parada operativa se
-            desactiva SOLO aquí, para que el seguidor no se quede quieto y
-            recorra el circuito.
-  comparar  Pasa p3_carril.DetectorCarril por las mismas imágenes con varias
-            configuraciones del perfil (sección "carril") y, para cada una,
-            calcula: % de imágenes con 0, 1 y 2 líneas, validez media, % de
+  capturar  Ejecuta el entorno en RoboboSim con una política (por defecto sac_s0
+            determinista con ruido en el giro, para que el robot pase por
+            distintas posiciones del carril) y guarda en cada paso la imagen que
+            usó la percepción, la caja del guía que dio el detector y la posición
+            lateral real del centro del carril a varias distancias por delante
+            del seguidor. La parada operativa se desactiva solo aquí, para que el
+            seguidor no se quede quieto y recorra el circuito.
+  comparar  Pasa p3_carril.DetectorCarril por esas imágenes con varias
+            configuraciones de la sección "carril" del perfil y calcula, para
+            cada una: % de imágenes con 0, 1 y 2 líneas, validez media, % de
             imágenes por encima de seguridad.validez_carril_min y error del
-            desplazamiento y del ángulo frente a la verdad a x_ref de cada
-            configuración. Guarda la tabla en CSV y la figura antes/después.
+            desplazamiento y del ángulo a la x_ref de cada configuración. Guarda
+            la tabla en CSV y la figura.
 
-Verdad del terreno: el guía va por el centro de su carril, así que su rastro
-(poses pasadas por sim/objects) es la línea central. Se pasa al marco del
-seguidor (x hacia delante, y > 0 a la derecha, el mismo que p3_carril; derecha
-= (cos rumbo, -sin rumbo) en el plano x-z de Unity, CAMBIOS 12) y se interpola
-dónde cruza x = 0,25 ... 0,70 m. La pose del seguidor se toma justo al percibir
-la imagen. Solo hay verdad a distancias menores que la del guía (el rastro
-termina en él). Es información privilegiada de simulación: solo se usa para medir.
+La posición real del carril sale del rastro del guía, que circula por el centro
+de su carril (sus poses pasadas en sim/objects). Se pasa al marco del seguidor
+(x delante, y > 0 a la derecha, igual que en p3_carril; derecha = (cos rumbo,
+-sin rumbo) en el plano x-z de Unity) y se interpola dónde cruza x = 0,25 ... 0,70 m,
+con la pose del seguidor del momento en que se tomó la imagen. Solo hay valor real
+por delante del guía, porque el rastro termina en él. Son datos del simulador que
+solo se usan para medir.
 
-USO (desde la raíz del repo; puente con camera, object_recognition y sim):
+Uso (desde la raíz del repo; puente con camera, object_recognition y sim):
     python3 p3_medir_carril.py capturar --sesion c1 --pasos 900
     python3 p3_medir_carril.py comparar --sesion c1 \\
         --config "actual:" \\
         --config "nuevo:x_min_m=0.33,x_ref_m=0.45,factor_una_linea=0.8"
 Salida: p3_datos/sim/carril_<sesion>/{img/*.png, capturas.csv},
         p3_logs/carril_<sesion>_comparacion.csv y _detalle.csv (por imagen),
-        p3_graficas/carril_<sesion>.png (paso figura; vale fuera del contenedor:
-        python p3_medir_carril.py figura --sesion c1 --solo actual nuevo)
+        p3_graficas/carril_<sesion>.png (paso figura, que también funciona fuera
+        del contenedor: python p3_medir_carril.py figura --sesion c1 --solo actual nuevo)
 """
 
 import argparse

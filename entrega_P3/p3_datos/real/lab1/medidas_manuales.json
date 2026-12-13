@@ -1,0 +1,14 @@
+{
+  "_descripcion": "Medidas tomadas a mano con cinta métrica en el aula (RoboboCity real), 07/12/2026. Unidades en el sufijo: _m metros, _grados grados.",
+  "camara": {
+    "tilt_grados": 105,
+    "altura_lente_m": 0.22,
+    "adelanto_lente_m": 0.0,
+    "_adelanto": "distancia horizontal de la lente al centro del robot (eje de las ruedas), > 0 por delante; medida con tilt 105: la lente queda justo encima del eje (un primer intento dio 0,17 m, medido mal). En sim el ajuste dio -0,039 m"
+  },
+  "carril": {
+    "ancho_recta_m": 0.21,
+    "ancho_curva_m": 0.21,
+    "_ancho": "un único carril del anillo exterior, entre los centros de sus dos líneas (en sim: 0,26 m)"
+  }
+}

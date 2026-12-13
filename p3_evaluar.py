@@ -1,43 +1,40 @@
 #!/usr/bin/env python3
-"""P3 - Evaluación de la política (prioridad C4) en simulación y en el robot real.
+"""Evaluación de la política (sobre todo en C4), en simulación y en el robot real.
 
-Métricas del enunciado (apartados 3.3 y 4), por recorrido y agregadas por
-configuración:
-    completado     recorrido terminado SIN INTERVENCIÓN (sim: sin guía perdido ni
-                   salida de la calzada; real: lo dice el operador)
-    salidas_carril nº de salidas del carril (entradas en "fuera" que duran al
-                   menos MIN_PASOS_SALIDA pasos, para no contar el ruido)
-    pct_fuera      % de pasos de tiempo con el seguidor fuera de su carril
-    contactos      nº de contactos seguidor-guía (entradas en d < colision_m)
-    paradas        paradas del guía, superadas, fallidas y no juzgables
-    separación     media, mínima y % de pasos en la banda segura del perfil
-Más diagnóstico: % de pasos con el guía visible, validez media del carril,
-% de pasos en parada operativa y periodo de control medido.
+Métricas del enunciado, por recorrido y agregadas por configuración:
+    completado     recorrido terminado sin intervención (en simulación: sin perder
+                   al guía ni salirse de la calzada; en el real lo dice el operador)
+    salidas_carril número de salidas del carril (solo cuentan las que duran al
+                   menos MIN_PASOS_SALIDA pasos, para no contar ruido)
+    pct_fuera      % de pasos con el seguidor fuera de su carril
+    contactos      número de contactos con el guía (veces que d < colision_m)
+    paradas        paradas del guía: superadas, fallidas y no juzgables
+    separación     media, mínima y % de pasos dentro de la banda del perfil
+También se calculan el % de pasos con el guía visible, la validez media del
+carril, el % de pasos en parada operativa y el periodo de control medido.
 
-En SIMULACIÓN todo sale de la verdad del terreno que registra el entorno (solo
-aquí y en la recompensa; nunca en la observación): d = separación entre
-centros, e = distancia al rastro del guía (en carril si |e| <= semiancho del
-carril). Los contactos NO cortan el recorrido (se cuentan); sí lo cortan el
-guía perdido y la salida de la calzada, porque no se puede seguir sin
-intervenir.
+En simulación todo sale de las poses que registra el entorno (solo se usan aquí
+y en la recompensa, nunca en la observación): d = separación entre centros y
+e = distancia al rastro del guía (dentro del carril si |e| <= semiancho). Un
+contacto no corta el recorrido, solo se cuenta; perder al guía o salirse de la
+calzada sí lo cortan, porque no se puede seguir sin intervenir.
 
-En el ROBOT REAL no hay verdad del terreno: el recorrido acaba al cumplirse la
-duración o con Ctrl-C, y el operador teclea si hubo intervención, las salidas
-de carril, los contactos y las paradas (superadas / totales). El % fuera del
-carril se ESTIMA con la propia percepción (|desplazamiento| > semiancho con
-validez suficiente) y se declara como estimación.
+En el robot real no hay poses: el recorrido acaba al cumplirse la duración o con
+Ctrl-C, y el operador escribe si hubo intervención, las salidas de carril, los
+contactos y las paradas (superadas / totales). El % fuera del carril se estima
+con la propia percepción (|desplazamiento| > semiancho con validez suficiente).
 
-USO (RoboboSim con el guía en la configuración indicada, puesta a mano; mismo
-multiplicador y físicas que en el entrenamiento):
-    python3 p3_evaluar.py ejecutar --modelo p3_modelos/politica_sac_s0.zip --etiqueta sac_s0
+Uso (RoboboSim con el guía en la configuración indicada; mismo multiplicador y
+físicas que al entrenar):
+    python3 p3_evaluar.py ejecutar --perfil perfil_sim.json --configs C4 --recorridos 5
     python3 p3_evaluar.py ejecutar --aleatorio --etiqueta aleatorio
-    python3 p3_evaluar.py ejecutar --perfil perfil_real.json --modelo ... --etiqueta real_antes
-    python3 p3_evaluar.py metricas --etiquetas aleatorio sac_s0
-    python3 p3_evaluar.py metricas --csv p3_logs/pasos_aleatorio_s0.csv     # cualquier registro del entorno
+    python3 p3_evaluar.py ejecutar --perfil perfil_real.json --etiqueta real
+    python3 p3_evaluar.py metricas --etiquetas aleatorio sac_s1
+    python3 p3_evaluar.py metricas --csv p3_logs/pasos_aleatorio_s0.csv   # cualquier registro del entorno
+Sin --modelo se usa el modelo del perfil.
 
-Salida: p3_logs/eval_<etiqueta>_<C>.csv (por paso, el del entorno),
-p3_logs/eval_<etiqueta>_<C>_operador.csv (real) y
-p3_logs/eval_metricas_<etiquetas>.csv (por recorrido y agregadas).
+Salida: p3_logs/eval_<etiqueta>_<C>.csv (por paso), p3_logs/eval_<etiqueta>_<C>_operador.csv
+(solo en el real) y p3_logs/eval_metricas_<etiquetas>_*.csv (por recorrido y agregadas).
 """
 
 import argparse
@@ -51,11 +48,11 @@ import numpy as np
 
 RUTA_LOGS = 'p3_logs'
 
-# Salidas de carril: una salida cuenta si el seguidor está fuera al menos estos
-# pasos seguidos (~0,4 s), para que el ruido de la pose no la multiplique.
+# Una salida de carril cuenta si el seguidor pasa fuera al menos estos pasos
+# seguidos (~0,4 s); así el ruido de la pose no la cuenta varias veces.
 MIN_PASOS_SALIDA = 2
 
-# Paradas del guía (anexo B.4 de la P2, ampliado con contacto y reanudación).
+# Paradas del guía (criterio del anexo B.4 de la P2, con contacto y reanudación).
 V_PARADA = 0.01            # m/s: el guía está parado por debajo de esto
 T_PARADA_MIN = 0.5         # s: duración mínima de una parada
 T_TRAS_PARADA = 10.0       # s: sin fallo tras reanudar el guía
@@ -123,8 +120,7 @@ def paradas(filas, colision_m):
     d = _num(filas, 'd_m')
     t_fin, desenlace = t[-1], filas[-1]['desenlace']
     fallo = desenlace not in ('completado', '')
-    # El guía arranca parado tras reiniciar la escena: ese primer tramo quieto no
-    # es una parada de C4. Solo cuentan las paradas DESPUÉS de que haya echado a andar.
+    # Tras reiniciar la escena el guía empieza parado: ese tramo no es una parada de C4.
     en_marcha = np.nonzero(vg >= V_PARADA)[0]
     if len(en_marcha) == 0:
         return []
@@ -304,7 +300,8 @@ def modo_ejecutar(args):
         politica, etiqueta = None, args.etiqueta or 'aleatorio'
     else:
         if not args.modelo:
-            raise SystemExit('Hace falta --modelo o --aleatorio')
+            # Sin --modelo se usa el que indica el perfil.
+            args.modelo = perfil['politica']['modelo']
         from stable_baselines3 import SAC
         modelo = SAC.load(args.modelo)
         politica = lambda o: modelo.predict(o, deterministic=True)[0]   # noqa: E731
@@ -362,7 +359,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('modo', choices=['ejecutar', 'metricas'])
     ap.add_argument('--perfil', default='perfil_sim.json')
-    ap.add_argument('--modelo', default=None)
+    ap.add_argument('--modelo', default=None, help='.zip de SAC (por defecto, politica.modelo del perfil)')
     ap.add_argument('--aleatorio', action='store_true')
     ap.add_argument('--etiqueta', default=None)
     ap.add_argument('--configs', nargs='+', default=['C4'], choices=['C1', 'C2', 'C3', 'C4'])

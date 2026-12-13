@@ -1,0 +1,21 @@
+{
+  "fecha": "2026-12-07T18:00:45",
+  "tilt_grados": 105.0,
+  "iluminacion": "luz del aula; laterales ±10 con guía girado 30°",
+  "modo": "guia",
+  "camera_info": {
+    "width": 480,
+    "height": 640,
+    "k": [
+      384.0,
+      0.0,
+      240.0,
+      0.0,
+      384.0,
+      320.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  }
+}

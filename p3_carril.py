@@ -1,38 +1,35 @@
-"""P3 - Detección y redescripción del carril desde camera/image_raw (OpenCV).
+"""Detección del carril con OpenCV a partir de camera/image_raw.
 
-Por qué visión tradicional y no una red: las líneas del carril son blancas sobre
-asfalto oscuro, con geometría conocida (discontinua central y continua de borde);
-con el modelo de cámara se pueden medir en METROS, el cálculo es determinista y
-barato (unos pocos ms por imagen) y, para pasar al robot real, basta con cambiar
-los parámetros de cámara y los umbrales en el perfil, sin reentrenar nada.
+Usamos visión clásica en vez de una red porque las líneas son blancas sobre
+asfalto y su geometría es conocida. Con el modelo de cámara se miden en metros,
+el cálculo es rápido y determinista, y para el robot real basta con cambiar la
+cámara y los umbrales en el perfil, sin reentrenar.
 
 Pasos:
-  1. Espejo: la imagen del simulador sale volteada en horizontal (CAMBIOS 15); si
-     el perfil lo indica, se voltea para trabajar con la geometría real.
-  2. Máscara de blanco en HSV (saturación baja, valor alto), sin la caja del guía
-     si se pasa (el guía es blanco y taparía o imitaría una línea).
-  3. Vista de pájaro: homografía suelo <-> imagen calculada con el modelo de
-     cámara (fx, fy, cx, cy, inclinación, altura y adelanto de la cámara). Cada
-     píxel de la vista cenital mide RES m; el robot está abajo, en el centro.
-  4. Líneas: histograma de columnas en la franja cercana -> línea más cercana a
-     cada lado del eje del robot; ventanas deslizantes hacia delante; ajuste de
-     una parábola lateral = a + b*x + c*x^2 (x = distancia hacia delante).
-  5. Redescripción explícita (en el marco del robot, x hacia delante, y > 0 a la
-     derecha):
-       desplazamiento_m  posición del robot respecto al centro del carril a
+  1. Voltear la imagen si camara.espejo es true (la cámara la entrega en espejo).
+  2. Máscara de blanco en HSV (poca saturación, mucho brillo), sin la caja del
+     guía, que también es blanco.
+  3. Vista cenital con una homografía calculada a partir del modelo de cámara
+     (fx, fy, cx, cy, inclinación, altura y adelanto). Cada píxel mide RES m y
+     el robot queda abajo en el centro.
+  4. Buscar la línea más cercana a cada lado con un histograma de la franja
+     cercana, seguirla hacia delante con ventanas deslizantes y ajustarle una
+     parábola lateral = a + b*x + c*x^2 (x = distancia hacia delante).
+  5. Variables del carril en el marco del robot (x delante, y > 0 a la derecha):
+       desplazamiento_m  posición del robot respecto al centro del carril en
                          x = X_REF (> 0: el robot está a la derecha del centro)
        angulo_rad        ángulo del carril respecto al eje del robot en X_REF
-                         (> 0: el carril gira hacia la derecha)
+                         (> 0: el carril gira a la derecha)
        curvatura_1m      2c de la parábola del centro del carril
-       validez           0-1: fracción de ventanas con línea, si están las dos
-                         líneas y si el ancho medido se parece al esperado.
-     Si solo se ve una línea, el centro se deduce con el ancho esperado del
-     carril y la validez se multiplica por factor_una_linea (perfil; 0,5 hasta
-     CAMBIOS 26).
+       validez           0-1: fracción de ventanas con línea, teniendo en cuenta
+                         si están las dos líneas y si el ancho medido se parece
+                         al esperado.
+     Con una sola línea, el centro se calcula con el ancho esperado y la validez
+     se multiplica por factor_una_linea.
 
-USO (sin ROS, sobre imágenes guardadas, para depurar y calibrar):
+Uso (sin ROS, sobre imágenes guardadas):
     python3 p3_carril.py --perfil perfil_sim.json --imagenes p3_datos/sim/s1/img --n 20
-Escribe imágenes de depuración en p3_datos/carril_debug/.
+Guarda imágenes de depuración en p3_datos/carril_debug/.
 """
 
 import argparse
@@ -46,8 +43,8 @@ import time
 import cv2
 import numpy as np
 
-# Valores por defecto (sim). En ejecución salen del perfil (sección "carril" y
-# "camara"); todas las distancias en metros, ángulos en grados, píxeles en px.
+# Valores por defecto (los de simulación); en ejecución se leen del perfil
+# (secciones "carril" y "camara"). Distancias en m, ángulos en grados.
 POR_DEFECTO = {
     'camara': {'fx': 384.0, 'fy': 384.0, 'cx': 240.0, 'cy': 320.0, 'ancho': 480, 'alto': 640,
                'pitch_grados': -19.2, 'altura_m': 0.330, 'adelanto_m': -0.039, 'espejo': True},
@@ -109,7 +106,7 @@ class DetectorCarril:
             img = cv2.flip(img, 1)
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
         m = cv2.inRange(hsv, (0, 0, self.p['hsv_v_min']), (180, self.p['hsv_s_max'], 255))
-        if caja_guia is not None:     # (u0, v0, u1, v1) en la imagen SIN corregir
+        if caja_guia is not None:     # (u0, v0, u1, v1) en la imagen sin voltear
             u0, v0, u1, v1 = [int(round(t)) for t in caja_guia]
             if self.cam['espejo']:
                 u0, u1 = self.cam['ancho'] - u1, self.cam['ancho'] - u0

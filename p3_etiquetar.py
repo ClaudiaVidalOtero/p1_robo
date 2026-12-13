@@ -1,30 +1,29 @@
-"""P3 - Etiquetado automático del guía en imágenes de RoboboSim (detector propio).
+"""Etiquetado automático del guía en las imágenes de RoboboSim (para el detector propio).
 
 Las imágenes de p3_capturar_sim.py llevan la pose real del guía y del seguidor.
 Con un modelo de cámara se proyecta la caja 3D del guía en cada imagen y así se
 obtienen las etiquetas sin marcar nada a mano. La pelota verde, que en el
-simulador va pegada al guía y no se puede quitar, se usa SOLO como referencia
-para calibrar la cámara y después se BORRA de las imágenes de entrenamiento:
-el detector aprende el robot sin pelota, como el guía real.
+simulador va pegada al guía, solo se usa para calibrar la cámara; después se
+borra de las imágenes, así que el detector aprende el robot sin pelota, igual que
+el guía real.
 
 Pasos:
-  calibrar   Detecta la pelota por color en cada imagen y ajusta los parámetros
-             que no da camera_info (inclinación de la cámara, altura relativa,
-             adelanto de la cámara respecto al centro del seguidor, posición de
-             la pelota sobre el guía y el signo del eje lateral) por mínimos
-             cuadrados entre la pelota proyectada y la observada. Guarda
+  calibrar   Detecta la pelota por color y ajusta por mínimos cuadrados los
+             parámetros que no da camera_info (inclinación, altura y adelanto de
+             la cámara, posición de la pelota sobre el guía y signo del eje
+             lateral), comparando la pelota proyectada con la observada. Guarda
              p3_datos/camara_sim.json.
   revisar    Dibuja la caja proyectada y la pelota en N imágenes al azar
-             (p3_datos/sim/<sesion>/revision/) para comprobar las etiquetas a ojo.
-  dataset    Genera p3_datos/dataset_<nombre>.npz: imágenes reducidas a 120 x 160
-             con la pelota BORRADA (inpainting), etiqueta visible (0/1), caja
-             normalizada (u0, v0, u1, v1) en [0, 1] y metadatos (distancia y
-             ángulo reales, salida de detected_object) para evaluar.
+             (p3_datos/sim/<sesion>/revision/) para comprobar las etiquetas.
+  dataset    Genera p3_datos/dataset_<nombre>.npz: imágenes de 120 x 160 con la
+             pelota borrada (inpainting), etiqueta visible (0/1), caja normalizada
+             (u0, v0, u1, v1) en [0, 1] y datos para evaluar (distancia y ángulo
+             reales, salida de detected_object).
 
-Cámara (camera_info del puente en sim): fx = fy = 384 px, cx = 240, cy = 320,
-imagen 480 x 640. Convenio de las poses: el de p3_calibrar_guia.py (mm, grados).
+Cámara del simulador (camera_info): fx = fy = 384 px, cx = 240, cy = 320, imagen
+480 x 640. Las poses siguen el convenio de p3_calibrar_guia.py (mm, grados).
 
-USO (dentro del contenedor, desde la raíz del repo):
+Uso (dentro del contenedor, desde la raíz del repo):
     python3 p3_etiquetar.py calibrar --sesiones prueba s1
     python3 p3_etiquetar.py revisar --sesiones s1 --n 12
     python3 p3_etiquetar.py dataset --sesiones s1 s2 --nombre sim
@@ -47,17 +46,15 @@ FX = FY = 384.0
 CX, CY = 240.0, 320.0
 ANCHO, ALTO = 480, 640
 
-# Pelota verde del simulador en HSV de OpenCV (H 0-180). Calibrado a ojo con
-# las imágenes de Follow City: verde saturado y claro.
+# Color de la pelota verde en HSV de OpenCV (H de 0 a 180), ajustado mirando
+# imágenes de Follow City.
 VERDE_BAJO = np.array([35, 90, 70])
 VERDE_ALTO = np.array([85, 255, 255])
 
-# Caja del guía en su propio marco (mm): lateral ±ANCHO/2, longitudinal
-# ±LARGO/2 respecto al centro, vertical desde el suelo hasta ALTO_ROBOT
-# (incluye el móvil, la parte más reconocible también en el real). Ajustadas a
-# ojo con 'revisar' (CAMBIOS 15): con 120 x 200 mm quedaban fuera una rueda y la
-# parte de arriba del móvil; con 280 mm de alto aún asomaba el móvil y, con la
-# cámara reajustada sobre s1 (más imágenes), también con 320 x 140 mm.
+# Caja del guía en su propio marco (mm): ANCHO de lado a lado, LARGO de delante
+# a atrás (centrados en el robot) y ALTO desde el suelo, contando el móvil, que
+# es lo que más se reconoce también en el real. Las medidas se ajustaron con
+# 'revisar' hasta que la caja cubría las ruedas y el móvil.
 GUIA_ANCHO_MM = 160.0
 GUIA_LARGO_MM = 160.0
 GUIA_ALTO_MM = 360.0
@@ -115,12 +112,12 @@ def mascara_pelota(img):
 # ---------------------------------------------------------------------
 
 def a_camara(p_mundo, f, p):
-    """Punto (x, y_altura, z) en mm del mundo -> coordenadas de cámara (xc, yc, zc).
+    """Pasa un punto del mundo (x, y_altura, z en mm) a coordenadas de cámara (xc, yc, zc).
 
-    p: dict con pitch (rad; < 0 = mira hacia abajo: el horizonte queda por
-    encima del centro, en v = cy + fy*tan(pitch)), h_cam (mm, altura de la cámara
-    sobre el suelo), adelanto (mm, cámara por delante del centro del seguidor) y
-    signo (±1, sentido del eje lateral; CAMBIOS 12).
+    p: dict con pitch (rad; < 0 = mira hacia abajo, el horizonte queda por encima
+    del centro, en v = cy + fy*tan(pitch)), h_cam (mm, altura de la cámara sobre el
+    suelo), adelanto (mm, cámara por delante del centro del seguidor) y signo (±1,
+    sentido del eje lateral).
     """
     r = math.radians(f['s_rumbo'])
     dx, dz = p_mundo[0] - f['s_x'], p_mundo[2] - f['s_z']
@@ -186,8 +183,8 @@ def calibrar(args):
             obs.append((f, b))
     print(f'Pelota detectada en {len(obs)} de {len(filas)} imágenes')
 
-    # Con la pelota sola solo se observa la DIFERENCIA de altura cámara-pelota:
-    # la altura de la pelota se fija (--pelota-alto) y se ajusta la de la cámara.
+    # Con solo la pelota se puede medir la diferencia de altura entre cámara y
+    # pelota, no las dos: se fija la de la pelota (--pelota-alto) y se ajusta la otra.
     bola_alto = args.pelota_alto
 
     def residuos(x, signo):

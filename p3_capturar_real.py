@@ -1,32 +1,28 @@
-"""P3 - Captura de datos en el Robobo REAL (laboratorio), sin simulador.
+"""Captura de datos en el Robobo real (laboratorio), sin simulador.
 
-Cuatro modos, todos interactivos (se colocan los robots a mano con cinta métrica
-y se teclea la medida). Todo se guarda en p3_datos/real/<sesion>/ para usarlo
-luego (afinar el detector propio, calibrar el carril y los motores, y comparar
-con la simulación con las mismas medidas: enunciado 3.3).
+Cuatro modos interactivos: los robots se colocan a mano con cinta métrica y se
+escribe la medida. Todo se guarda en p3_datos/real/<sesion>/ para afinar el
+detector, calibrar el carril y los motores, y comparar con la simulación en las
+mismas posiciones.
 
-  guia     Guía colocado a distancia (m) y lateral (cm) conocidos delante del
-           seguidor parado. Por cada posición: N imágenes de camera/image_raw y
-           todos los mensajes de smartphone/detected_object durante unos
-           segundos (CSV). Así se mide qué da el detector real y se obtienen
-           imágenes reales del guía SIN pelota para el detector propio.
-  carril   Seguidor colocado en posiciones conocidas del carril (desplazamiento
-           lateral en cm y ángulo en grados respecto a la dirección del carril).
-           Guarda N imágenes por posición (calibración de la detección de carril).
-  motores  Rectas y giros cronometrados: manda cmd_vel constante durante T s y
-           pide la distancia recorrida (cm) o el ángulo girado (grados) medidos
-           a mano. Registra también las velocidades de rueda que publica el
-           robot. Sale el escalado real de v y w (reality gap de motores).
-  continuo Captura sin parar mientras el GUÍA se mueve con el control remoto del
-           profesorado (teleop_robobo.py, otro portátil o móvil): guarda cada
-           imagen nueva a --hz y todos los mensajes de detected_object, hasta
-           pulsar Enter o agotar --duracion. Cada toma lleva un nombre (p. ej.
-           guia_alejandose, curva, sin_guia). Con --w el seguidor gira sobre sí
-           mismo a esa velocidad (rad/s pedidos) para sacar al guía por los
-           lados de la imagen y conseguir imágenes SIN guía (negativos que le
-           faltan al detector propio, CAMBIOS 20).
+  guia     Guía a una distancia (m) y un lateral (cm) conocidos delante del
+           seguidor parado. Por cada posición se guardan N imágenes de
+           camera/image_raw y los mensajes de smartphone/detected_object de unos
+           segundos (CSV).
+  carril   Seguidor en posiciones conocidas del carril (lateral en cm y ángulo en
+           grados respecto al carril). Se guardan N imágenes por posición.
+  motores  Rectas y giros cronometrados: se manda un cmd_vel constante durante T s
+           y se escribe la distancia (cm) o el ángulo (grados) medidos a mano.
+           También se registran las velocidades de rueda que publica el robot.
+           Sirve para calcular la escala real de v y w.
+  continuo Captura continua mientras el guía se mueve con el control remoto del
+           profesorado (teleop_robobo.py): guarda cada imagen nueva a --hz y los
+           mensajes de detected_object hasta pulsar Enter o agotar --duracion.
+           Cada toma lleva un nombre (guia_alejandose, curva, sin_guia...). Con --w
+           el seguidor gira sobre sí mismo para sacar al guía de la imagen y tener
+           imágenes sin guía.
 
-USO (puente con el robot real, SIN el módulo sim):
+Uso (puente con el robot real, sin el módulo sim):
     ros2 run robobo_ros2 robobo_container --ros-args -p ip:=<IP_DEL_MOVIL> \\
         -p modules:="['object_recognition','camera']"
     python3 p3_capturar_real.py guia --sesion lab0312
@@ -35,7 +31,7 @@ USO (puente con el robot real, SIN el módulo sim):
     python3 p3_capturar_real.py continuo --sesion lab0312 --toma guia_c4
     python3 p3_capturar_real.py continuo --sesion lab0312 --toma sin_guia --w 0.3 --duracion 20
 
-La iluminación del aula debe ser la misma en todas las capturas (se anota).
+Todas las capturas tienen que hacerse con la misma iluminación (se anota).
 """
 
 import argparse
@@ -109,7 +105,7 @@ class Robot(Node):
         self.girar(2.0)
 
     def imagen_nueva(self, espera=3.0):
-        """Primera imagen recibida DESPUÉS de esta llamada (no una vieja)."""
+        """Devuelve la primera imagen recibida después de llamar a esta función."""
         n0, t0 = self.n_img, time.time()
         while self.n_img == n0 and time.time() - t0 < espera:
             rclpy.spin_once(self, timeout_sec=0.02)
